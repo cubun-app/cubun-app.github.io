@@ -1,0 +1,662 @@
+[
+{
+"cat": "technology",
+"title": "Your phone and you",
+"context": "Many people look at their phone before they get out of bed.",
+"questions": [
+"When do you use your phone the most?",
+"What app would you delete first, and why?",
+"Do phones make friendships stronger or weaker?"
+],
+"words": []
+},
+{
+"cat": "technology",
+"title": "Robots at home",
+"context": "Robots already vacuum floors, and some can fold clothes.",
+"questions": [
+"Which chore would you give to a robot?",
+"What would worry you about having a robot at home?",
+"What should a robot never be allowed to do?"
+],
+"words": []
+},
+{
+"cat": "technology",
+"title": "Things that break",
+"context": "Some devices seem to fail just after the warranty ends.",
+"questions": [
+"What was the last thing you repaired?",
+"Do you prefer to repair or replace things? Why?",
+"Should companies be forced to make devices easier to fix?"
+],
+"words": []
+},
+{
+"cat": "technology",
+"title": "A day without internet",
+"context": "Imagine the internet stops working for 24 hours.",
+"questions": [
+"What would you do first?",
+"What would be impossible at your job?",
+"Would it be good for society to do this once a month?"
+],
+"words": []
+},
+{
+"cat": "technology",
+"title": "Self-driving cars",
+"context": "Driverless taxis already operate in a few cities.",
+"questions": [
+"Would you get into one? Why?",
+"How would they handle traffic in your city?",
+"Who is responsible when a driverless car has an accident?"
+],
+"words": []
+},
+{
+"cat": "technology",
+"title": "The best invention",
+"context": "Some inventions are small but change everyday life.",
+"questions": [
+"Which object at home could you not live without?",
+"What invention is overrated?",
+"If you could invent something, what problem would it solve?"
+],
+"words": []
+},
+{
+"cat": "technology",
+"title": "Passwords and privacy",
+"context": "Most people reuse passwords even though they know the risk.",
+"questions": [
+"How do you remember your passwords?",
+"What information would you never share online?",
+"Is it possible to have real privacy today?"
+],
+"words": []
+},
+{
+"cat": "technology",
+"title": "Learning with AI",
+"context": "Students now use AI tools to study, write and practice languages.",
+"questions": [
+"How do you use AI in a normal week?",
+"What should people still learn without it?",
+"How could AI change schools in ten years?"
+],
+"words": []
+},
+{
+"cat": "science",
+"title": "Life on other planets",
+"context": "Scientists keep finding planets outside our solar system.",
+"questions": [
+"Do you think there is life out there?",
+"Would you travel to Mars if you could not come back?",
+"Should we spend money on space or on problems on Earth?"
+],
+"words": []
+},
+{
+"cat": "science",
+"title": "Why we dream",
+"context": "Researchers still debate why people dream.",
+"questions": [
+"Do you usually remember your dreams?",
+"Tell me about a strange dream you had.",
+"Would you like to be able to control your dreams?"
+],
+"words": []
+},
+{
+"cat": "science",
+"title": "The deep ocean",
+"context": "Most of the ocean floor has not been explored in detail.",
+"questions": [
+"Are you afraid of deep water?",
+"What do you imagine lives down there?",
+"Should companies be allowed to mine the ocean floor?"
+],
+"words": []
+},
+{
+"cat": "science",
+"title": "Living to 120",
+"context": "Some scientists think people could live much longer.",
+"questions": [
+"Would you like to live to 120?",
+"What habits help people age well?",
+"How would society change if everyone lived that long?"
+],
+"words": []
+},
+{
+"cat": "science",
+"title": "Animals that surprise us",
+"context": "Crows can solve puzzles and octopuses can open jars.",
+"questions": [
+"Which animal do you find most intelligent?",
+"Have you ever had a special connection with an animal?",
+"Should very intelligent animals have legal rights?"
+],
+"words": []
+},
+{
+"cat": "science",
+"title": "Weather and mood",
+"context": "Many people say the weather changes how they feel.",
+"questions": [
+"How does rain affect your day?",
+"What is your ideal climate?",
+"How has the weather changed where you grew up?"
+],
+"words": []
+},
+{
+"cat": "science",
+"title": "Memory tricks",
+"context": "Memory champions use stories and places to remember long lists.",
+"questions": [
+"What do you always forget?",
+"How do you remember new words?",
+"Would you erase a bad memory if you could?"
+],
+"words": []
+},
+{
+"cat": "science",
+"title": "The altitude effect",
+"context": "Living high in the mountains changes how the body works.",
+"questions": [
+"How do visitors feel when they arrive in a high city?",
+"Have you exercised at sea level and noticed a difference?",
+"What would you miss about living in the mountains?"
+],
+"words": []
+},
+{
+"cat": "sports",
+"title": "Why people run marathons",
+"context": "Millions of people sign up for races they know will hurt.",
+"questions": [
+"What is the hardest physical challenge you have done?",
+"What do you think about when you exercise?",
+"What can sport teach you about work?"
+],
+"words": []
+},
+{
+"cat": "sports",
+"title": "Swim, bike, run",
+"context": "Triathlon combines three sports in one race.",
+"questions": [
+"Which of the three is hardest for you?",
+"How would you plan a week of training?",
+"How do you know when your body needs rest?"
+],
+"words": []
+},
+{
+"cat": "sports",
+"title": "Coming back from an injury",
+"context": "Recovering from an injury takes patience.",
+"questions": [
+"Have you ever been injured?",
+"What is the hardest part of resting?",
+"How do you stay motivated when progress is slow?"
+],
+"words": []
+},
+{
+"cat": "sports",
+"title": "Team or solo",
+"context": "Some people love teams and others prefer to compete alone.",
+"questions": [
+"Which do you prefer, and why?",
+"Describe the best teammate you have had.",
+"Do team sports make better leaders?"
+],
+"words": []
+},
+{
+"cat": "sports",
+"title": "Sleep and performance",
+"context": "Athletes treat sleep as part of their training.",
+"questions": [
+"How many hours do you really sleep?",
+"What ruins your sleep?",
+"Would you give up your evenings to perform better?"
+],
+"words": []
+},
+{
+"cat": "sports",
+"title": "Money in football",
+"context": "Top players earn more in a week than most people in years.",
+"questions": [
+"Do you follow any team?",
+"Do players deserve those salaries?",
+"What would make the sport fairer?"
+],
+"words": []
+},
+{
+"cat": "sports",
+"title": "A sport to try once",
+"context": "There are unusual sports, from curling to underwater hockey.",
+"questions": [
+"Which unusual sport would you try?",
+"What sport would you never do?",
+"How do you feel when you are a beginner at something?"
+],
+"words": []
+},
+{
+"cat": "sports",
+"title": "Morning or night training",
+"context": "Some people train before sunrise and others after work.",
+"questions": [
+"When do you have the most energy?",
+"Describe your ideal training session.",
+"How do you fit exercise into a busy week?"
+],
+"words": []
+},
+{
+"cat": "travel",
+"title": "The perfect weekend trip",
+"context": "You have two free days and a small budget.",
+"questions": [
+"Where would you go near your city?",
+"What do you always pack?",
+"Do you plan everything or improvise?"
+],
+"words": []
+},
+{
+"cat": "travel",
+"title": "Travel disasters",
+"context": "Lost bags and missed flights make good stories later.",
+"questions": [
+"What went wrong on one of your trips?",
+"How do you react when plans change?",
+"What is the best advice you could give a new traveler?"
+],
+"words": []
+},
+{
+"cat": "travel",
+"title": "Living abroad",
+"context": "Many people dream about moving to another country.",
+"questions": [
+"Which country would you choose?",
+"What would you miss most?",
+"How would living abroad change you?"
+],
+"words": []
+},
+{
+"cat": "travel",
+"title": "Tourists in your city",
+"context": "A friend is visiting your city for the first time.",
+"questions": [
+"Where would you take them first?",
+"What should they be careful with?",
+"What do tourists misunderstand about your country?"
+],
+"words": []
+},
+{
+"cat": "travel",
+"title": "Mountains or beach",
+"context": "Holidays often start with this argument.",
+"questions": [
+"Which one do you choose?",
+"Describe a landscape you will never forget.",
+"Can tourism destroy the places people love?"
+],
+"words": []
+},
+{
+"cat": "travel",
+"title": "Traveling alone",
+"context": "More people are traveling by themselves.",
+"questions": [
+"Have you ever travelled alone?",
+"What would be the best and worst part?",
+"What can you learn about yourself on a solo trip?"
+],
+"words": []
+},
+{
+"cat": "travel",
+"title": "The road trip",
+"context": "A long drive with music and snacks can beat a flight.",
+"questions": [
+"Who would you invite on a road trip?",
+"What rules would you have in the car?",
+"What is the most beautiful road you know?"
+],
+"words": []
+},
+{
+"cat": "travel",
+"title": "Strange food abroad",
+"context": "Trying local food is part of traveling.",
+"questions": [
+"What is the strangest thing you have eaten?",
+"What typical dish should every visitor try in your country?",
+"Is it rude to refuse food?"
+],
+"words": []
+},
+{
+"cat": "culture",
+"title": "The book or the film",
+"context": "People often say the book was better.",
+"questions": [
+"What film could you watch many times?",
+"Tell me about a story that changed how you think.",
+"Why do some stories become so popular?"
+],
+"words": []
+},
+{
+"cat": "culture",
+"title": "Music for every mood",
+"context": "A song can take you back ten years in a second.",
+"questions": [
+"What do you listen to when you work?",
+"Which song reminds you of a person?",
+"Can you like a song if you dislike the artist?"
+],
+"words": []
+},
+{
+"cat": "culture",
+"title": "Family traditions",
+"context": "Every family has small rituals.",
+"questions": [
+"What tradition do you enjoy the most?",
+"Is there one you would like to end?",
+"What tradition would you like to start?"
+],
+"words": []
+},
+{
+"cat": "culture",
+"title": "Food and identity",
+"context": "Some dishes feel like home.",
+"questions": [
+"What dish reminds you of your childhood?",
+"Who cooks best in your family?",
+"Can food explain a country better than its history?"
+],
+"words": []
+},
+{
+"cat": "culture",
+"title": "Humor across cultures",
+"context": "A joke can be hilarious in one country and rude in another.",
+"questions": [
+"What makes you laugh?",
+"Is it hard to be funny in English?",
+"What topics should never be a joke?"
+],
+"words": []
+},
+{
+"cat": "culture",
+"title": "Learning a language as an adult",
+"context": "Adults learn differently from children.",
+"questions": [
+"What is the hardest part of English for you?",
+"Tell me about a moment when you felt proud speaking English.",
+"Does your personality change when you speak another language?"
+],
+"words": []
+},
+{
+"cat": "culture",
+"title": "Dancing in public",
+"context": "In some places everyone dances and in others almost nobody does.",
+"questions": [
+"Do you like dancing?",
+"What does dancing say about a culture?",
+"Why are some people embarrassed to dance?"
+],
+"words": []
+},
+{
+"cat": "culture",
+"title": "Gifts",
+"context": "Choosing a present can be easy or a nightmare.",
+"questions": [
+"What is the best gift you have received?",
+"Are you good at choosing gifts?",
+"Is it better to give things or experiences?"
+],
+"words": []
+},
+{
+"cat": "work",
+"title": "The perfect workday",
+"context": "Some people want fixed hours and others want freedom.",
+"questions": [
+"What does your ideal workday look like?",
+"When are you most productive?",
+"What would you change about your current routine?"
+],
+"words": []
+},
+{
+"cat": "work",
+"title": "Meetings",
+"context": "Many meetings could have been a message.",
+"questions": [
+"What makes a meeting useful?",
+"How do you say politely that a meeting is a waste of time?",
+"What would happen without meetings for a month?"
+],
+"words": []
+},
+{
+"cat": "work",
+"title": "Difficult conversations",
+"context": "Giving honest feedback is a skill.",
+"questions": [
+"How do you prepare for a difficult conversation?",
+"Tell me about useful feedback you received.",
+"Is it better to be kind or direct?"
+],
+"words": []
+},
+{
+"cat": "work",
+"title": "Remote or office",
+"context": "Companies still disagree about where people should work.",
+"questions": [
+"What do you prefer?",
+"What is lost when people only meet online?",
+"How do you separate work from personal life?"
+],
+"words": []
+},
+{
+"cat": "work",
+"title": "Your first job",
+"context": "First jobs teach lessons that school does not.",
+"questions": [
+"What was your first job?",
+"What did you learn from it?",
+"What advice would you give someone starting in your field?"
+],
+"words": []
+},
+{
+"cat": "work",
+"title": "A job interview",
+"context": "Interviews can be stressful even when you are prepared.",
+"questions": [
+"Tell me about yourself in one minute.",
+"What is a project you are proud of?",
+"What question would you ask the company?"
+],
+"words": []
+},
+{
+"cat": "work",
+"title": "Failure at work",
+"context": "Good teams talk about their mistakes.",
+"questions": [
+"Tell me about a project that went wrong.",
+"What did you do differently next time?",
+"How should a boss react to a mistake?"
+],
+"words": []
+},
+{
+"cat": "work",
+"title": "Explaining technical things",
+"context": "Engineers often explain ideas to people outside their field.",
+"questions": [
+"How would you explain your job to a child?",
+"What do clients usually misunderstand?",
+"How do you know that someone really understood you?"
+],
+"words": []
+},
+{
+"cat": "dilemmas",
+"title": "Money or time",
+"context": "You can earn 30% more but have less free time.",
+"questions": [
+"Which one would you choose now?",
+"Would your answer be different in ten years?",
+"What is enough money?"
+],
+"words": []
+},
+{
+"cat": "dilemmas",
+"title": "The honest friend",
+"context": "Your friend asks if you like their business idea, and you do not.",
+"questions": [
+"What would you say?",
+"Have you ever regretted being honest?",
+"When is a lie acceptable?"
+],
+"words": []
+},
+{
+"cat": "dilemmas",
+"title": "City or countryside",
+"context": "Some people leave big cities for a quieter life.",
+"questions": [
+"Where would you live with no limits?",
+"What would be hard about the countryside?",
+"Will big cities still make sense in fifty years?"
+],
+"words": []
+},
+{
+"cat": "dilemmas",
+"title": "One superpower",
+"context": "You can choose a single superpower, but everyone will know.",
+"questions": [
+"Which one would you choose?",
+"How would it change your relationships?",
+"Would you use it to earn money?"
+],
+"words": []
+},
+{
+"cat": "dilemmas",
+"title": "The lost wallet",
+"context": "You find a wallet with money and no phone number.",
+"questions": [
+"What would you do?",
+"What would most people do?",
+"Does your answer depend on the amount?"
+],
+"words": []
+},
+{
+"cat": "dilemmas",
+"title": "Knowing the future",
+"context": "Someone offers you a letter that describes your life in 2040.",
+"questions": [
+"Would you read it?",
+"What would you want to know?",
+"Would knowing it change what you do today?"
+],
+"words": []
+},
+{
+"cat": "dilemmas",
+"title": "Rules or exceptions",
+"context": "Good rules can still produce unfair results.",
+"questions": [
+"Which rule do you always follow?",
+"When did you break a rule for a good reason?",
+"Is it fair to treat everyone exactly the same?"
+],
+"words": []
+},
+{
+"cat": "dilemmas",
+"title": "Start again",
+"context": "Imagine you could start your career from zero.",
+"questions": [
+"Would you choose the same path?",
+"What skill would you learn first?",
+"Is it ever too late to change?"
+],
+"words": []
+},
+{
+"cat": "health",
+"title": "Coffee habits",
+"context": "For many people, the day starts with coffee.",
+"questions": [
+"How do you like your coffee?",
+"Could you stop drinking it for a month?",
+"What small habit improves your day?"
+],
+"words": []
+},
+{
+"cat": "health",
+"title": "Stress",
+"context": "Stress can help you or stop you.",
+"questions": [
+"What stresses you the most?",
+"What do you do to calm down?",
+"Can a little stress be useful?"
+],
+"words": []
+},
+{
+"cat": "health",
+"title": "Eating well when you are busy",
+"context": "Eating well is hard with little time.",
+"questions": [
+"What do you eat on a busy day?",
+"What healthy food do you really enjoy?",
+"Should governments tax unhealthy food?"
+],
+"words": []
+},
+{
+"cat": "health",
+"title": "Doing nothing",
+"context": "Some people find it hard to rest without feeling guilty.",
+"questions": [
+"When was the last time you did nothing?",
+"Do you feel guilty when you rest?",
+"Why do people like to say they are busy?"
+],
+"words": []
+}
+]
