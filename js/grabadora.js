@@ -32,7 +32,7 @@ export function grabar({ alEmpezar = () => {} } = {}) {
       return { blob, silencio: !blob.size || await enSilencio(blob) };
     } catch (e) {
       if (cancelado) return { cancelado: true };
-      throw new Error(e.name === 'NotAllowedError' ? 'No hay permiso para usar el micrófono. Actívalo para esta app en los ajustes del teléfono o del navegador. Mientras tanto, repite la frase en voz alta y sigue.' : e.name === 'NotFoundError' ? 'No encontré ningún micrófono. Repite la frase en voz alta y sigue.' : 'No se pudo grabar. Inténtalo otra vez.');
+      throw new Error(e.name === 'NotAllowedError' ? 'There is no permission to use the microphone. Turn it on for this app in your phone or browser settings. For now, repeat the sentence out loud and go on.' : e.name === 'NotFoundError' ? 'I found no microphone. Repeat the sentence out loud and go on.' : 'Could not record. Try again.');
     } finally { soltar(); }
   })();
   return { promesa, terminar: parar, cancelar: () => { cancelado = true; parar(); } };

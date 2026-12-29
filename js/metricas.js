@@ -70,8 +70,8 @@ export function porDia(charlas, dias, hoy = hoyLocal()) {
 }
 
 export const TIPOS_ERROR = {
-  'verb tense': 'Tiempos verbales', agreement: 'Concordancia', article: 'Artículos', preposition: 'Preposiciones', 'word choice': 'Elección de palabras',
-  'word order': 'Orden de la frase', pronoun: 'Pronombres', plural: 'Plurales', 'verb pattern': 'Verbo + to / -ing', other: 'Otros',
+  'verb tense': 'Verb tenses', agreement: 'Agreement', article: 'Articles', preposition: 'Prepositions', 'word choice': 'Word choice',
+  'word order': 'Word order', pronoun: 'Pronouns', plural: 'Plurals', 'verb pattern': 'Verb + to / -ing', other: 'Other',
 };
 /** Une los tipos de Preply («Articles», «Present simple»…) con los de la app. */
 export function tipoDe(texto = '') {

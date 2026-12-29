@@ -165,7 +165,7 @@ Coach: That sounds hard. A good boss listens first. Do you talk to him about it?
   async *sinDatos(texto) {
     const frases = SIN_DATOS[this.cambios++ % SIN_DATOS.length];
     this.historia.push({ role: 'user', content: texto }, { role: 'assistant', content: frases.join(' ') });
-    this.alAvisar?.('Para datos actuales, elige «Asistente con internet» en Hablar.');
+    this.alAvisar?.('For current facts, choose “Assistant with internet” in Talk.');
     yield* frases;
   }
   responder(texto) { return pideDato(texto) && this.tipo !== 'situacion' && !NOTICIAS.test(texto) ? this.sinDatos(texto) : this.pensar(texto, /^I did not understand\./.test(texto) ? '' : this.guia(texto)); }
@@ -217,10 +217,10 @@ Say only what the results say: no guesses and no general claims in place of a mi
           if (x.texto) for (const f of frasesDe(limpia(x.texto)).slice(0, 5)) { dicho += `${dicho && ' '}${f}`; yield f; }
         }
       }
-      if (!dicho) falla ??= new Error('Gemini no devolvió una respuesta.');
+      if (!dicho) falla ??= new Error('Gemini did not send an answer.');
     } catch (e) { falla = e; } finally { if (dicho) propia.content = dicho; }
     if (!falla || dicho) return;
-    this.alAvisar?.(`${falla.message} Esta respuesta va sin internet.`);
+    this.alAvisar?.(`${falla.message} This answer is without internet.`);
     if (this.hayLocal && !buscaba) {
       this.historia.splice(-2);
       yield* super.pensar(texto, super.guia(texto));

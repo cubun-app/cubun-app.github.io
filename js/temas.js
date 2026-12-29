@@ -1,7 +1,7 @@
 import { actualizar, ajustes, leer, pedir } from './almacen.js';
 import { hoyLocal, sumarDias } from './vocabulario.js';
 
-export const CATEGORIAS = { technology: 'Tecnología', science: 'Ciencia', sports: 'Deporte', travel: 'Viajes', culture: 'Cultura', work: 'Trabajo', dilemmas: 'Dilemas', health: 'Salud' };
+export const CATEGORIAS = { technology: 'Technology', science: 'Science', sports: 'Sports', travel: 'Travel', culture: 'Culture', work: 'Work', dilemmas: 'Dilemmas', health: 'Health' };
 const CON_NOTICIAS = ['technology', 'science', 'sports', 'culture', 'health'];
 export const bancoDeTemas = async () => (await fetch('js/temas-banco.json')).json();
 const claveTema = (t) => t.url ?? t.title;

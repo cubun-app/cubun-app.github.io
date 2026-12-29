@@ -1,5 +1,5 @@
 // Repetir en voz alta: oyes una frase, la dices y ves qué palabras se entendieron. Donde el dictado no es fiable, te grabas y te comparas. Sin Gemini.
-import { h, esIOS } from '../dom.js';
+import { h, cuantos, esIOS } from '../dom.js';
 import { ajustes, leer } from '../almacen.js';
 import { cargarContenido } from '../cerebros.js';
 import { clases, fraseCon, sonidos } from '../clases.js';
@@ -44,13 +44,13 @@ export default async function vista(caja, clase) {
   // En el iPhone el dictado se corta solo, sobre todo en la app instalada (bugs.webkit.org 321436 y 326069): allí se graba.
   let conDictado = !esIOS && hayDictado();
   const puede = conDictado || puedeGrabar();
-  const registro = new CharlaBase({ modo: { tipo: 'repetir', titulo: 'Repetir en voz alta' }, ajustes: aj });
+  const registro = new CharlaBase({ modo: { tipo: 'repetir', titulo: 'Repeat out loud' }, ajustes: aj });
   const notas = [];
   let i = 0, oido, vivo = true, sinOir = 0, mia = null;
   const grabadas = new Set();               // frases que grabaste
   const olvidar = () => { if (mia) { mia.pause(); URL.revokeObjectURL(mia.src); mia = null; } };
-  if (!(await hayVoz())) { caja.replaceChildren(h('a', { class: 'volver', href: '#hablar' }, 'Hablar'), h('h1', {}, 'Repetir en voz alta'), h('p', { class: 'error' }, 'No encontré una voz en inglés. En Chrome necesitas internet.')); return undefined; }
-  if (!lista.length) { caja.replaceChildren(h('a', { class: 'volver', href: '#clases' }, 'Tus clases'), h('h1', {}, 'Repetir en voz alta'), h('p', {}, 'Aún no hay palabras de pronunciación en tus clases.')); return undefined; }
+  if (!(await hayVoz())) { caja.replaceChildren(h('a', { class: 'volver', href: '#hablar' }, 'Talk'), h('h1', {}, 'Repeat out loud'), h('p', { class: 'error' }, 'I found no English voice. In Chrome you need internet.')); return undefined; }
+  if (!lista.length) { caja.replaceChildren(h('a', { class: 'volver', href: '#clases' }, 'Your classes'), h('h1', {}, 'Repeat out loud'), h('p', {}, 'There are no pronunciation words in your classes yet.')); return undefined; }
   const salida = !clase ? 'hablar' : clase === 'clases' ? 'clases' : `clases/${clase}`;
   const cerrar = () => { vivo = false; oido?.cancelar(); olvidar(); callar(); soltarMicrofono(); if (registro.inicio && !registro.terminada) { registro.terminada = true; registro.anotar({ t: 'fin' }); registro.sumarPuntos(); } };
 
@@ -60,20 +60,20 @@ export default async function vista(caja, clase) {
     const { en, es, foco } = lista[i], parte = foco && hueco(en, foco);
     olvidar();
     const texto = h('p', { class: 'grande', lang: 'en' }, parte ? [parte.antes, h('mark', {}, parte.palabra), parte.despues] : en), estado = h('p', { class: 'nota', role: 'status' }, '');
-    const guia = () => { estado.textContent = !puede ? 'Escúchala y repítela en voz alta.' : conDictado ? 'Escúchala, toca «Decirla» y léela en voz alta.' : 'Escúchala, toca «Grabarme» y léela en voz alta. Después oyes cómo te quedó.'; };
+    const guia = () => { estado.textContent = !puede ? 'Listen and repeat it out loud.' : conDictado ? 'Listen, tap “Say it” and read it out loud.' : 'Listen, tap “Record me” and read it out loud. Then you hear how it sounded.'; };
     const sonar = (lento) => { oido?.cancelar(); mia?.pause(); return decir(en, { acento: aj.acento, lento }); };
     const calificar = (r) => {
       const c = comparar(en, r.texto), focoBien = foco && comparar(foco, c.palabras.filter((p) => p.bien).map((p) => p.texto).join(' ')).acierto === 100;
       notas[i] = Math.max(notas[i] ?? 0, c.acierto); registro.anotar({ t: 'repite', frase: en, oido: r.texto, acierto: c.acierto, hablaMs: r.hablaMs, ...(foco && { foco, focoBien }) });
       texto.replaceChildren(...c.palabras.flatMap((p) => [h('span', { class: p.bien ? 'oida' : 'no-oida' }, p.texto), ' ']));
-      estado.textContent = c.acierto === 100 ? 'Se entendió todo.' : `Se entendió el ${c.acierto} %. Se oyó: «${r.texto}»`;
-      seguir.textContent = 'Siguiente';
+      estado.textContent = c.acierto === 100 ? 'Everything was understood.' : `${c.acierto}% was understood. I heard: “${r.texto}”`;
+      seguir.textContent = 'Next';
     };
-    const seguir = h('button', { onclick: () => { oido?.cancelar(); oido = null; callar(); soltarMicrofono(); i++; una(); } }, puede ? 'Saltar' : 'Siguiente');
-    const nombre = () => (conDictado ? 'Decirla' : mia ? 'Grabar otra vez' : 'Grabarme');
-    const oirme = h('button', { hidden: true, onclick: () => { oido?.cancelar(); callar(); if (mia) { mia.currentTime = 0; mia.play().catch(() => {}); } } }, 'Escucharme');
+    const seguir = h('button', { onclick: () => { oido?.cancelar(); oido = null; callar(); soltarMicrofono(); i++; una(); } }, puede ? 'Skip' : 'Next');
+    const nombre = () => (conDictado ? 'Say it' : mia ? 'Record again' : 'Record me');
+    const oirme = h('button', { hidden: true, onclick: () => { oido?.cancelar(); callar(); if (mia) { mia.currentTime = 0; mia.play().catch(() => {}); } } }, 'Hear myself');
     async function dictar() {
-      estado.textContent = 'Te escucho';
+      estado.textContent = 'I’m listening';
       const este = oido = escuchar({ acento: aj.acento, silencioMs: 1400, esperaMs: 8000, alParcial: (t) => { estado.textContent = t; } });
       let r;
       try { r = await este.promesa; } catch (e) { r = { error: e.message }; }
@@ -83,40 +83,40 @@ export default async function vista(caja, clase) {
       else if (r.texto) { sinOir = 0; calificar(r); }
       else if (r.error || ++sinOir > 1) {                    // el dictado no sirve aquí: el resto se practica grabándote
         if (puedeGrabar()) conDictado = false;
-        estado.textContent = puedeGrabar() ? 'El dictado no funcionó. Sigue grabándote: toca «Grabarme», lee la frase y oye cómo te quedó.' : r.error ?? 'No te oigo. Repítela en voz alta y sigue.';
-      } else estado.textContent = 'No te oí. Inténtalo otra vez.';
+        estado.textContent = puedeGrabar() ? 'Dictation did not work. Record yourself instead: tap “Record me”, read the sentence and hear how it sounded.' : r.error ?? 'I can’t hear you. Repeat it out loud and go on.';
+      } else estado.textContent = 'I didn’t hear you. Try again.';
     }
     async function grabarme() {
-      estado.textContent = 'Abriendo el micrófono…';
+      estado.textContent = 'Opening the microphone…';
       olvidar();
       oirme.hidden = true;
-      const este = oido = grabar({ alEmpezar: () => { if (oido === este) estado.textContent = 'Grabando. Lee la frase y toca «Terminé».'; } });
+      const este = oido = grabar({ alEmpezar: () => { if (oido === este) estado.textContent = 'Recording. Read the sentence and tap “I’m done”.'; } });
       let r;
       try { r = await este.promesa; } catch (e) { r = { error: e.message }; }
       if (oido !== este || !vivo) return;
       if (r.cancelado) { guia(); return; }
-      if (r.error || r.silencio) { estado.textContent = r.error ?? 'La grabación quedó en silencio. Inténtalo otra vez, más cerca del micrófono.'; return; }
+      if (r.error || r.silencio) { estado.textContent = r.error ?? 'The recording is silent. Try again, closer to the microphone.'; return; }
       mia = new Audio(URL.createObjectURL(r.blob));
       grabadas.add(i);
       registro.anotar({ t: 'repite', frase: en, ...(foco && { foco }) });
       oirme.hidden = false;
-      seguir.textContent = 'Siguiente';
-      estado.textContent = 'Así te quedó. Compárala: «Escuchar» es la original y «Escucharme» es la tuya.';
+      seguir.textContent = 'Next';
+      estado.textContent = 'This is how you sounded. Compare: “Listen” is the original and “Hear myself” is yours.';
       mia.play().catch(() => {});                            // si el teléfono no la deja sonar sola, queda el botón
     }
     const boton = h('button', { class: 'principal', hidden: !puede, onclick: async () => {
       if (oido) { oido.terminar(); return; }
       callar();
-      boton.textContent = 'Terminé';
+      boton.textContent = 'I’m done';
       const mio = conDictado ? dictar() : grabarme(), este = oido;
       await mio;
       if (oido === este) { oido = null; boton.textContent = nombre(); }
     } }, nombre());
     guia();
     caja.replaceChildren(h('div', { class: 'practica' },
-      h('header', {}, h('button', { class: 'discreto', 'aria-label': 'Salir', onclick: () => { location.hash = salida; } }, '✕'), h('progress', { max: lista.length, value: i, 'aria-label': 'Avance' }), h('span', { class: 'marca' }, `${i + 1} de ${lista.length}`)),
-      h('div', { class: 'ejercicio' }, h('h1', {}, 'Repetir en voz alta'), texto, es && h('p', { class: 'nota' }, es), foco && h('p', { class: 'nota' }, 'De tu clase: cuida cómo suena «', h('span', { lang: 'en' }, foco), '».'),
-        h('div', { class: 'escucha' }, h('button', { onclick: () => sonar(false) }, 'Escuchar'), h('button', { onclick: () => sonar(true) }, 'Más despacio'), foco && foco !== en && h('button', { onclick: () => { oido?.cancelar(); mia?.pause(); decir(foco, { acento: aj.acento, lento: true }); } }, 'Solo la palabra'), oirme), estado),
+      h('header', {}, h('button', { class: 'discreto', 'aria-label': 'Exit', onclick: () => { location.hash = salida; } }, '✕'), h('progress', { max: lista.length, value: i, 'aria-label': 'Progress' }), h('span', { class: 'marca' }, `${i + 1} of ${lista.length}`)),
+      h('div', { class: 'ejercicio' }, h('h1', {}, 'Repeat out loud'), texto, es && h('p', { class: 'nota', lang: es.startsWith('In your class:') ? 'en' : 'es' }, es), foco && h('p', { class: 'nota' }, 'From your class: take care how “', h('span', { lang: 'en' }, foco), '” sounds.'),
+        h('div', { class: 'escucha' }, h('button', { onclick: () => sonar(false) }, 'Listen'), h('button', { onclick: () => sonar(true) }, 'Slower'), foco && foco !== en && h('button', { onclick: () => { oido?.cancelar(); mia?.pause(); decir(foco, { acento: aj.acento, lento: true }); } }, 'Only the word'), oirme), estado),
       h('div', { class: 'fila' }, boton, seguir)));
     caja.querySelector(puede ? '.fila .principal' : '.fila button:last-child').focus({ preventScroll: true });
     sonar(false);
@@ -125,15 +125,15 @@ export default async function vista(caja, clase) {
     cerrar();
     document.body.classList.remove('en-practica');
     const hechas = notas.filter((x) => x !== undefined), media = hechas.length ? Math.round(hechas.reduce((a, b) => a + b, 0) / hechas.length) : null;
-    caja.replaceChildren(...[h('h1', { tabIndex: -1 }, 'Repetir en voz alta'), h('p', { class: 'titulo' }, media === null ? (grabadas.size ? `Grabaste ${grabadas.size} ${grabadas.size === 1 ? 'frase' : 'frases'}` : `Escuchaste ${lista.length} frases`) : `Se entendió el ${media} % en ${hechas.length} ${hechas.length === 1 ? 'frase' : 'frases'}`),
-      media !== null && h('p', { class: 'nota' }, 'Mide si el dictado reconoció tus palabras. No es una nota de pronunciación.'),
-      h('div', { class: 'fila' }, h('button', { class: 'principal', onclick: () => { dispatchEvent(new HashChangeEvent('hashchange')); } }, clase ? 'Otra vez' : 'Otras diez'), h('a', { class: 'boton', href: `#${salida}` }, clase ? 'Volver a tus clases' : 'Volver a Hablar'))].filter(Boolean));
+    caja.replaceChildren(...[h('h1', { tabIndex: -1 }, 'Repeat out loud'), h('p', { class: 'titulo' }, media === null ? (grabadas.size ? `You recorded ${cuantos(grabadas.size, 'sentence', 'sentences')}` : `You listened to ${cuantos(lista.length, 'sentence', 'sentences')}`) : `${media}% understood in ${cuantos(hechas.length, 'sentence', 'sentences')}`),
+      media !== null && h('p', { class: 'nota' }, 'This shows if dictation recognized your words. It is not a pronunciation score.'),
+      h('div', { class: 'fila' }, h('button', { class: 'principal', onclick: () => { dispatchEvent(new HashChangeEvent('hashchange')); } }, clase ? 'Again' : 'Ten more'), h('a', { class: 'boton', href: `#${salida}` }, clase ? 'Back to your classes' : 'Back to Talk'))].filter(Boolean));
     const fila = caja.lastElementChild;
     Promise.resolve(registro.guardado).then(() => seguirPlan('boton')).then((b) => fila.append(b));
     caja.querySelector('h1').focus({ preventScroll: true });
   }
-  caja.replaceChildren(h('a', { class: 'volver', href: `#${salida}` }, clase ? 'Tus clases' : 'Hablar'), h('h1', {}, clase ? 'Pronunciación de tus clases' : 'Repetir en voz alta'),
-    h('p', { class: 'entrada' }, `${clase ? `${lista.length === 1 ? 'Una frase' : `${lista.length} frases`}${lista.some((x) => x.en === x.foco) ? ' o palabras sueltas,' : ''} con lo que te costó pronunciar en clase.` : 'Diez frases, varias con tus palabras y con las que te costó pronunciar en clase.'} ${conDictado ? 'Oyes cada una, la lees en voz alta y ves qué partes se entendieron.' : puede ? 'Oyes cada una, te grabas leyéndola y te comparas con la original. Tus grabaciones no se guardan.' : 'Oyes cada una y la repites en voz alta.'}`),
-    h('button', { class: 'principal', onclick: () => { despertar(); registro.anotarInicio('dispositivo'); document.body.classList.add('en-practica'); una(); } }, 'Empezar'));
+  caja.replaceChildren(h('a', { class: 'volver', href: `#${salida}` }, clase ? 'Your classes' : 'Talk'), h('h1', {}, clase ? 'Pronunciation from your classes' : 'Repeat out loud'),
+    h('p', { class: 'entrada' }, `${clase ? `${cuantos(lista.length, 'sentence', 'sentences')}${lista.some((x) => x.en === x.foco) ? ' or single words,' : ''} with what was hard to pronounce in class.` : 'Ten sentences, some with your words and with the ones that were hard to pronounce in class.'} ${conDictado ? 'You hear each one, read it out loud and see which parts were understood.' : puede ? 'You hear each one, record yourself reading it and compare with the original. Your recordings are not saved.' : 'You hear each one and repeat it out loud.'}`),
+    h('button', { class: 'principal', onclick: () => { despertar(); registro.anotarInicio('dispositivo'); document.body.classList.add('en-practica'); una(); } }, 'Start'));
   return cerrar;
 }

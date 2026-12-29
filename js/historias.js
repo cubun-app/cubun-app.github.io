@@ -10,7 +10,7 @@ export async function fijas() {
 }
 export async function historia(id) {
   const x = (await (id.startsWith('fija-') ? fijas() : historias())).find((y) => y.id === id);
-  if (!x) throw new Error('Esa historia no existe.');
+  if (!x) throw new Error('That story does not exist.');
   return x;
 }
 export async function crearHistoria({ material, largo, palabras = [] }) {

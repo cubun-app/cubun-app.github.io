@@ -93,7 +93,7 @@ export class SesionLive extends EventTarget {
       const ws = new WebSocket(`${WS}?access_token=${encodeURIComponent(token)}`);
       this.ws = ws;
       ws.binaryType = 'arraybuffer';   // se lee sin esperas: los trozos de voz no se desordenan
-      const reloj = setTimeout(() => { fallo(new Error('Google no respondió en 15 s')); ws.close(); }, 15000);
+      const reloj = setTimeout(() => { fallo(new Error('Google did not answer in 15 s')); ws.close(); }, 15000);
       ws.onopen = () => ws.send(JSON.stringify(this.setup()));
       ws.onmessage = (e) => {
         if (gen !== this.generacion) return;
@@ -113,12 +113,12 @@ export class SesionLive extends EventTarget {
         const estabaLista = this.lista;
         this.lista = false;
         if (!estabaLista) {
-          const error = new Error(e.reason || `Conexión cerrada (${e.code})`);
+          const error = new Error(e.reason || `Connection closed (${e.code})`);
           error.definitivo = esDefinitivo(e.code, e.reason);
           return fallo(error);
         }
-        if (esDefinitivo(e.code, e.reason)) return this.cerrar(e.reason || `Conexión cerrada (${e.code})`);
-        this.reconectar(e.reason || `código ${e.code}`);
+        if (esDefinitivo(e.code, e.reason)) return this.cerrar(e.reason || `Connection closed (${e.code})`);
+        this.reconectar(e.reason || `code ${e.code}`);
       };
     });
   }
@@ -169,7 +169,7 @@ export class SesionLive extends EventTarget {
       this.llamadas = 0;
       // Si solo llamó a una función, la respuesta hablada viene después: el turno aún no termina.
       if (!mudo) this.emitir('fin-turno');
-      if (this.goAway && !mudo && !this.enCurso.size) this.reconectar('renovación de la conexión');
+      if (this.goAway && !mudo && !this.enCurso.size) this.reconectar('renewing the connection');
     }
     const r = m.sessionResumptionUpdate;
     if (r?.resumable && r.newHandle) this.handle = r.newHandle;
@@ -177,7 +177,7 @@ export class SesionLive extends EventTarget {
       // Se renueva al terminar el turno; si nadie termina, unos segundos antes del corte.
       this.goAway = true;
       const s = parseFloat(m.goAway.timeLeft) || 10;
-      this.relojGoAway = setTimeout(() => this.reconectar('renovación de la conexión'), Math.max(0, s - 5) * 1000);
+      this.relojGoAway = setTimeout(() => this.reconectar('renewing the connection'), Math.max(0, s - 5) * 1000);
     }
   }
 

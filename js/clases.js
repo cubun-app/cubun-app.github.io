@@ -55,7 +55,7 @@ export async function fraseCon({ palabra, trozos }, azar = Math.random) {
     const buenas = sirve(grupo);
     if (buenas.length) { const { en, es } = buenas[Math.floor(azar() * buenas.length)]; return { en, es, foco: palabra }; }
   }
-  return { en: palabra, es: `En tu clase: «${trozos[0]}»`, foco: palabra };
+  return { en: palabra, es: `In your class: “${trozos[0]}”`, foco: palabra };
 }
 
 /** Traducción y ejemplos con Gemini, de a treinta. Guarda cada tanda y devuelve cuántas no salieron. */

@@ -13,10 +13,10 @@ let parlante;                    // uno solo para toda la app: el iPhone limita 
 /** Mensaje claro para cada fallo conocido; lo demás se muestra tal cual. */
 export function explicar(e) {
   const texto = e.message ?? '';
-  if (e.name === 'NotAllowedError') return 'No hay permiso para usar el micrófono. Permítelo en los ajustes del navegador y vuelve a empezar.';
-  if (e.name === 'NotFoundError') return 'No encontré ningún micrófono.';
-  if (e.name === 'NotReadableError') return 'Otro programa está usando el micrófono, o el sistema lo tiene bloqueado.';
-  if (/quota|exhausted/i.test(texto)) return 'Se agotó el cupo gratuito por ahora. Espera un minuto y empieza otra charla; si sigue igual, será hasta mañana.';
+  if (e.name === 'NotAllowedError') return 'There is no permission to use the microphone. Allow it in your browser settings and start again.';
+  if (e.name === 'NotFoundError') return 'I found no microphone.';
+  if (e.name === 'NotReadableError') return 'Another program is using the microphone, or the system has blocked it.';
+  if (/quota|exhausted/i.test(texto)) return 'The free quota is used up for now. Wait a minute and start another talk; if it keeps happening, try again tomorrow.';
   return texto;
 }
 
@@ -78,7 +78,7 @@ export class Charla extends CharlaBase {
   async abrirMic() {
     const mic = new Microfono();
     try {
-      await mic.abrir(({ pcm, rms }) => this.alBloque(pcm, rms), () => this.fallar(new Error('Se perdió el micrófono. Revísalo y empieza otra charla.')));
+      await mic.abrir(({ pcm, rms }) => this.alBloque(pcm, rms), () => this.fallar(new Error('The microphone was lost. Check it and start another talk.')));
     } catch (e) { await mic.cerrar(); throw e; }
     if (this.terminada || this.s.estado === 'pausada' && !this.reanudando) { await mic.cerrar(); return false; }
     this.mic = mic;
@@ -144,7 +144,7 @@ export class Charla extends CharlaBase {
     this.tokens = this.tokens.filter((t) => t.cuando > ahora - 60000);
     this.tokens.push({ cuando: ahora, n: u.totalTokenCount ?? 0 });
     const alto = this.tokensMinuto > AVISO_TOKENS;
-    if (alto && !this.alto) this.emitir('aviso', { texto: 'Vas cerca del límite gratuito por minuto. Haz una pausa corta o da respuestas más largas.', pasajero: true });
+    if (alto && !this.alto) this.emitir('aviso', { texto: 'You are close to the free limit per minute. Take a short break or give longer answers.', pasajero: true });
     this.alto = alto;
   }
   get tokensMinuto() { return this.tokens.filter((t) => t.cuando > Date.now() - 60000).reduce((s, t) => s + t.n, 0); }
@@ -215,7 +215,7 @@ export class Charla extends CharlaBase {
     this.reanudando = false;
   }
 
-  fallar(e) { if (!this.terminada) this.s.cerrar(e.message ? explicar(e) : 'La charla se cerró.'); }
+  fallar(e) { if (!this.terminada) this.s.cerrar(e.message ? explicar(e) : 'The talk closed.'); }
   terminar() { if (!this.terminada) this.s.cerrar(); }
 
   cerrarTodo(motivo) {

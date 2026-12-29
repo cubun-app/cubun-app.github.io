@@ -115,6 +115,22 @@ fieldset { border: 1px solid var(--linea); border-radius: var(--radio-chico); ma
 .datos { display: flex; flex-wrap: wrap; gap: 10px; } .datos > div { display: grid; grid-template-columns: auto auto; column-gap: 8px; align-items: center; padding: 8px 14px; border-radius: 13px; background: var(--hundido); } .datos .icono { grid-row: 1 / span 2; color: var(--calido); } .datos b { font-size: 1.25rem; line-height: 1.2; } .datos small { line-height: 1.2; }
 /* Hablar */
 .con-quien { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; margin: 0 4px 18px; } .con-quien label { display: flex; align-items: center; gap: 12px; } .con-quien .nota { margin: 0; flex: 1 1 260px; }
+/* Noticias: una franja de color por tema */
+.titulares { list-style: none; margin: 0 0 18px; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 16px; }
+.noticia a { display: flex; flex-direction: column; gap: 8px; height: 100%; min-height: 9.5rem; padding: 18px 20px; border-radius: var(--radio); background: var(--panel); box-shadow: var(--sombra); border-top: 5px solid var(--tono, var(--acento)); color: inherit; text-decoration: none; } .noticia a:hover strong { color: var(--acento); }
+.noticia strong { font-size: 1.25rem; line-height: 1.3; text-wrap: balance; } .noticia small { margin-top: auto; } .noticia.leida a { opacity: .72; }
+.tema-noticia { color: var(--tono, var(--acento)); font-weight: 700; font-size: .87rem; margin: 0; } p.tema-noticia { margin-top: 4px; }
+.tecnologia { --tono: #2f6fb0; } .ciencia { --tono: #7a57b5; } .salud { --tono: #b84a62; } .mundo { --tono: #2d7d6b; } .cultura { --tono: #b06a17; } .planeta { --tono: #4f8a2e; }
+@media (prefers-color-scheme: dark) { .tecnologia { --tono: #7db8f0; } .ciencia { --tono: #bfa1f2; } .salud { --tono: #f095a9; } .mundo { --tono: #63d3ba; } .cultura { --tono: #f0b35c; } .planeta { --tono: #9fd477; } }
+.lectura p { font-size: 1.12rem; line-height: 1.7; }
+/* Significado de una palabra */
+main [lang="en"] :is(p, li, dd, h1, h2), main :is(p, dd)[lang="en"] { cursor: pointer; }
+main .preguntas p { cursor: auto; }
+::highlight(palabra) { background-color: color-mix(in srgb, var(--ambar) 38%, transparent); }
+.globo { position: fixed; z-index: 20; right: 24px; bottom: 24px; width: min(24rem, calc(100vw - 32px)); max-height: 45vh; overflow: auto; padding: 16px 20px; border-radius: var(--radio); background: var(--panel); color: var(--texto); border: 1px solid var(--linea); box-shadow: 0 10px 30px #0004; }
+.globo p { margin: 4px 0; } .globo .termino { font-size: 1.3rem; font-weight: 700; padding-right: 40px; } .globo .termino small { display: block; font-size: .8rem; font-weight: 400; color: var(--suave); }
+.cerrar-globo { position: absolute; top: 6px; right: 6px; min-width: 40px; min-height: 40px; padding: 0; border: 0; background: none; font-size: 1.4rem; }
+@media (max-width: 720px) { .globo { right: 16px; bottom: calc(var(--barra) + env(safe-area-inset-bottom) + 8px); } }
 /* Reproductor */
 .reproductor input[type=range] { width: 100%; accent-color: var(--acento); } .tocar { min-width: 120px; } .tiempo { font-variant-numeric: tabular-nums; color: var(--suave); align-self: center; }
 
@@ -173,6 +189,7 @@ fieldset { border: 1px solid var(--linea); border-radius: var(--radio-chico); ma
   .bloque, .tema, .cierre, .reproductor, .carta { padding: 18px 16px; margin-bottom: 14px; } .pasos { padding: 6px 16px; margin-bottom: 14px; } details.bloque { padding-block: 8px; }
   .portada { padding: 22px 20px; margin-bottom: 14px; } .portada > .espiral { width: 190px; height: 195px; right: -52px; } .portada .titulo, .conversar strong { font-size: 1.5rem; } .conversar { gap: 16px; } .conversar .orbe { width: 66px; height: 66px; } .conversar .orbe .icono { width: 28px; height: 28px; }
   input, select, textarea { font-size: 16px !important; } .cifras { grid-template-columns: 1fr 1fr; } .con-quien { margin-inline: 2px; }
+  nav a.solo-pc { display: none; }
   .resultado { gap: 14px; } .resultado .anillo { width: 6rem; }
   .ayudas { display: grid; grid-template-columns: 1fr 1fr; } .sala .centro { gap: 14px; } .circulo { width: min(44vmin, 230px); } .sala footer button { min-width: 0; flex: 1; }
   .en-charla main { padding: 0; } .en-practica main { padding-bottom: 14px; } body:is(.en-practica, .en-charla) { padding: 0; } .practica { min-height: calc(100dvh - 40px); }

@@ -63,7 +63,7 @@ export function interpretarInforme(texto) {
   for (let i = 0; i < l.length; i++) if (l[i] === 'You said' && l[i + 2] === 'Synonym') { const [said, better] = [l[i + 1], l[i + 3] ?? ''].map((x) => limpiar(x.replace(/^[.…\s]+/, ''))); if (better && claveDe(said) !== claveDe(better)) sinonimos.push({ said, better }); }
   const fecha = l.find((x) => /^[A-Z][a-z]{2} \d{1,2}, \d{2}:\d{2}/.test(x)) ?? '';
   const pos = l.indexOf(fecha);
-  return { id: id || claveDe(`${(pos >= 0 && l[pos + 1]) || l[0]} ${fecha}`).replace(/[^\p{L}\d]+/gu, '-'), titulo: limpiar((pos >= 0 && l[pos + 1]) || l[0] || 'Clase'), fecha: fecha.split(',')[0], dia: diaDe(fecha), hora: fecha.match(/\d{2}:\d{2}/)?.[0] ?? '', errores, palabras, sinonimos, sonidos: sonidosDe(marcados, l) };
+  return { id: id || claveDe(`${(pos >= 0 && l[pos + 1]) || l[0]} ${fecha}`).replace(/[^\p{L}\d]+/gu, '-'), titulo: limpiar((pos >= 0 && l[pos + 1]) || l[0] || 'Class'), fecha: fecha.split(',')[0], dia: diaDe(fecha), hora: fecha.match(/\d{2}:\d{2}/)?.[0] ?? '', errores, palabras, sinonimos, sonidos: sonidosDe(marcados, l) };
 }
 
 /** Reconoce qué se pegó. */

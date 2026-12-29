@@ -6,7 +6,7 @@ function abrir() {
     const r = indexedDB.open('cubun', 1);
     r.onupgradeneeded = () => TABLAS.forEach((t) => r.result.createObjectStore(t));
     r.onsuccess = () => { r.result.onversionchange = () => { r.result.close(); abierta = null; }; r.result.onclose = () => { abierta = null; }; ok(r.result); };
-    r.onerror = () => { abierta = null; mal(new Error('Este navegador no deja guardar datos. Revisa si estás en una ventana privada.')); };
+    r.onerror = () => { abierta = null; mal(new Error('This browser does not let the app save data. Check if you are in a private window.')); };
   });
 }
 /** Una sola transacción: usar(tienda) devuelve un pedido cuyo resultado se entrega cuando ya quedó guardado. */
@@ -20,7 +20,7 @@ async function hacer(tabla, tipo, usar) {
   return new Promise((ok, mal) => {
     const pedido = usar(t.objectStore(tabla));
     t.oncomplete = () => ok(pedido?.result);
-    t.onerror = t.onabort = () => mal(t.error?.name === 'QuotaExceededError' ? new Error('No queda espacio en este dispositivo.') : t.error ?? new Error('No se pudo guardar.'));
+    t.onerror = t.onabort = () => mal(t.error?.name === 'QuotaExceededError' ? new Error('There is no space left on this device.') : t.error ?? new Error('Could not save.'));
   });
 }
 export const obtener = (tabla, clave) => hacer(tabla, 'readonly', (s) => s.get(clave));

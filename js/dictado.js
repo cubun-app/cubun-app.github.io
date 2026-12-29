@@ -12,7 +12,7 @@ export const dictaEnPC = () => local;
 /** En iPhone nunca se usa el dictado del navegador. */
 export const dictaEnTelefono = esIOS;
 export const hayDictado = () => (esIOS ? oidoCargado() : local || (!caido && !!Motor()));
-export const sinDictado = () => (esIOS ? 'Para hablar falta el dictado del teléfono. Sal y vuelve a entrar a la charla para prepararlo.' : caido ? 'El dictado de este PC no arrancó: escribe tus respuestas. Si prefieres el del navegador, elígelo en Ajustes.' : 'Este navegador no tiene dictado: escribe tus respuestas.');
+export const sinDictado = () => (esIOS ? 'To talk you need the phone dictation. Leave the talk and come back to set it up.' : caido ? 'Dictation on this PC did not start: type your answers. If you prefer the browser one, choose it in Settings.' : 'This browser has no dictation: type your answers.');
 /** Elige y prende el dictado antes de una charla. Si elegiste el de este PC y falla, tu voz no se manda al del navegador: se escribe. */
 export async function prepararDictado() {
   local = caido = false;
@@ -25,11 +25,11 @@ export async function prepararDictado() {
 }
 
 const MENSAJES = {
-  'not-allowed': 'No hay permiso para usar el micrófono. Permítelo en los ajustes del navegador o del teléfono.',
-  'service-not-allowed': 'Este navegador no deja usar el dictado aquí.',
-  'audio-capture': 'No encontré ningún micrófono.',
-  network: 'El dictado necesita internet y no pudo conectarse.',
-  'language-not-supported': 'El dictado no acepta ese acento. Cambia el acento en Ajustes.',
+  'not-allowed': 'There is no permission to use the microphone. Allow it in your browser or phone settings.',
+  'service-not-allowed': 'This browser does not allow dictation here.',
+  'audio-capture': 'I found no microphone.',
+  network: 'Dictation needs internet and could not connect.',
+  'language-not-supported': 'Dictation does not accept that accent. Change the accent in Settings.',
 };
 
 /**
@@ -74,7 +74,7 @@ function escucharNavegador({ acento = 'en-US', silencioMs = 1200, esperaMs = 120
       alParcial(texto());
       esperar(Math.max(700, silencioMs));
     };
-    r.onerror = (e) => { if (e.error !== 'no-speech' && e.error !== 'aborted') cerrar(() => fallo(Object.assign(new Error(MENSAJES[e.error] ?? 'El dictado falló.'), { dictado: e.error }))); };
+    r.onerror = (e) => { if (e.error !== 'no-speech' && e.error !== 'aborted') cerrar(() => fallo(Object.assign(new Error(MENSAJES[e.error] ?? 'Dictation failed.'), { dictado: e.error }))); };
     // El navegador corta solo cada cierto tiempo: se vuelve a abrir mientras siga corriendo el turno.
     r.onend = () => {
       if (cerrado) return;
@@ -88,7 +88,7 @@ function escucharNavegador({ acento = 'en-US', silencioMs = 1200, esperaMs = 120
     const abierto = performance.now();
     r.start();
   }
-  if (!Motor()) fallo(new Error('Este navegador no tiene dictado.'));
+  if (!Motor()) fallo(new Error('This browser has no dictation.'));
   else try { abrir(); if (!empezo) esperar(60000); } catch (e) { fallo(e); }
   return { promesa, terminar, cancelar: () => cerrar(() => listo({ texto: '', hablaMs: 0, cancelado: true })), get activo() { return !!texto(); }, nivel: null };
 }
@@ -158,7 +158,7 @@ function escucharLocal({ silencioMs = 1200, esperaMs = 12000, pistas = '', alPar
   });
   function alBloque({ pcm, rms: r, perdido }) {
     if (perdido && inicio) return terminar();          // lo que ya dijiste no se pierde
-    if (perdido) return cerrar(() => fallo(Object.assign(new Error('Se perdió el micrófono.'), { dictado: 'audio-capture' })));
+    if (perdido) return cerrar(() => fallo(Object.assign(new Error('The microphone was lost.'), { dictado: 'audio-capture' })));
     const ahora = visto = performance.now();
     rms = r;
     medidor.bloque(r, ahora);
@@ -175,6 +175,6 @@ function escucharLocal({ silencioMs = 1200, esperaMs = 12000, pistas = '', alPar
   }
   abrirMicrofono().then(() => { if (cerrado) return; usar = alBloque; visto = performance.now(); reloj = setTimeout(terminar, esperaMs);
     // Un micrófono que se queda mudo sin avisar dejaría la charla esperando para siempre.
-    pulso = setInterval(() => { if (performance.now() - visto > 6000) { soltarMicrofono(); alBloque({ perdido: true }); } }, 2000); }, (e) => { const tipo = ERRORES_MIC[e.name]; cerrar(() => fallo(Object.assign(new Error(MENSAJES[tipo] ?? (e.lento ? 'El micrófono no respondió.' : 'No se pudo abrir el micrófono.')), { dictado: tipo }))); });
+    pulso = setInterval(() => { if (performance.now() - visto > 6000) { soltarMicrofono(); alBloque({ perdido: true }); } }, 2000); }, (e) => { const tipo = ERRORES_MIC[e.name]; cerrar(() => fallo(Object.assign(new Error(MENSAJES[tipo] ?? (e.lento ? 'The microphone did not respond.' : 'Could not open the microphone.')), { dictado: tipo }))); });
   return { promesa, terminar, cancelar: () => { cancelado = true; for (const x of [...tramos, pide]) x?.corte.abort(); cerrar(() => listo({ texto: '', hablaMs: 0, cancelado: true })); }, get activo() { return !!inicio; }, get nivel() { return rms; } };
 }

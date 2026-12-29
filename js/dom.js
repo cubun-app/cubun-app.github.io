@@ -10,9 +10,9 @@ export function h(etiqueta, atributos = {}, ...hijos) {
   e.append(...hijos.flat(9).filter((x) => x !== null && x !== undefined && x !== false));
   return e;
 }
-export const num = (x, dec = 0) => (x === null || x === undefined || Number.isNaN(x) ? '–' : x.toLocaleString('es-CO', { maximumFractionDigits: dec, minimumFractionDigits: dec }));
+export const num = (x, dec = 0) => (x === null || x === undefined || Number.isNaN(x) ? '–' : x.toLocaleString('en-US', { maximumFractionDigits: dec, minimumFractionDigits: dec }));
 export const reloj = (ms) => `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, '0')}`;
-export const fechaCorta = (iso) => new Date(`${iso}T12:00:00`).toLocaleDateString('es-CO', { day: 'numeric', month: 'short' });
+export const fechaCorta = (iso) => new Date(`${iso}T12:00:00`).toLocaleDateString('en-US', { day: 'numeric', month: 'short' });
 
 /** Botón que muestra que está trabajando y enseña el error a su lado. */
 export function accion(texto, ocupado, f, clase = '') {
@@ -47,7 +47,7 @@ export function cuestionario(preguntas, alTerminar) {
       // aria-disabled y no disabled: así el teclado no pierde el lugar
       botones.forEach((b, j) => { b.setAttribute('aria-disabled', 'true'); if (j === p.answer) b.classList.add('bien'); });
       if (!acierto) { botones[i].classList.add('mal'); falladas.push(p); }
-      nota.textContent = `${acierto ? 'Bien.' : `No. La respuesta es «${p.options[p.answer]}».`} ${p.why}`;
+      nota.textContent = `${acierto ? 'Right.' : `No. The answer is “${p.options[p.answer]}”.`} ${p.why}`;
       if (++hechas === preguntas.length) alTerminar(preguntas.length - falladas.length, preguntas.length, falladas);
     } }, o));
     return h('li', {}, h('p', { lang: 'en' }, p.question), h('div', { class: 'opciones', lang: 'en' }, botones), nota);

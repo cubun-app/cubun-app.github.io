@@ -8,16 +8,16 @@ import { detalleCharla } from './hablar.js';
 import { dominada, hoyLocal, sumarDias } from '../vocabulario.js';
 
 const METRICAS = [
-  ['ppm', 'Velocidad', 'palabras por minuto', 0, 1], ['porRespuesta', 'Fluidez', 'palabras por respuesta', 1, 1], ['conectores100', 'Cohesión', 'conectores cada 100 palabras', 1, 1],
-  ['pausaSeg', 'Ritmo', 'segundos por pausa', 2, -1], ['completas', 'Respuestas completas', '% con seis palabras o más', 0, 1], ['errores100', 'Errores', 'cada 100 palabras', 1, -1],
-  ['sinTexto', 'Comprensión', '% de frases que no tuviste que leer', 0, 1],
+  ['ppm', 'Speed', 'words per minute', 0, 1], ['porRespuesta', 'Fluency', 'words per answer', 1, 1], ['conectores100', 'Cohesion', 'linking words per 100 words', 1, 1],
+  ['pausaSeg', 'Rhythm', 'seconds per pause', 2, -1], ['completas', 'Full answers', '% with six words or more', 0, 1], ['errores100', 'Mistakes', 'per 100 words', 1, -1],
+  ['sinTexto', 'Understanding', '% of sentences you did not need to read', 0, 1],
 ];
 
 export default async function vista(caja, [id]) {
   const cada = await charlas(90), todas = cada.filter((c) => c.eventos.some((e) => e.t === 'yo'));
   if (id) {
     const c = todas.find((x) => x.id === id);
-    caja.replaceChildren(h('a', { class: 'volver', href: '#progreso' }, 'Progreso'), h('h1', {}, c?.eventos[0].titulo ?? 'Charla'), ...(c ? detalleCharla(c.eventos) : [h('p', {}, 'Esa charla no existe.')]));
+    caja.replaceChildren(h('a', { class: 'volver', href: '#progreso' }, 'Progress'), h('h1', {}, c?.eventos[0].titulo ?? 'Talk'), ...(c ? detalleCharla(c.eventos) : [h('p', {}, 'That talk does not exist.')]));
     return;
   }
   const [aj, clases, camino, vocab] = await Promise.all([ajustes(), leer('clases'), leer('camino'), leer('palabras')]);
@@ -31,18 +31,18 @@ export default async function vista(caja, [id]) {
   const cambio = ([clave, , , dec, sentido]) => {
     if (ahora[clave] === null || previa[clave] === null) return null;
     const d = ahora[clave] - previa[clave];
-    if (Math.abs(d) < 10 ** -dec) return 'igual que la semana anterior';
-    return `${d > 0 ? '+' : ''}${num(d, dec)}, ${d * sentido > 0 ? 'mejor' : 'más bajo'}`.replace('más bajo', 'por mejorar');
+    if (Math.abs(d) < 10 ** -dec) return 'same as the week before';
+    return `${d > 0 ? '+' : ''}${num(d, dec)}, ${d * sentido > 0 ? 'better' : 'needs work'}`;
   };
   const top = errores.slice(0, 6), ayuda = await Promise.all(top.map((g) => leccionPara(g.lista)));
-  caja.replaceChildren(h('div', { class: 'cabeza' }, h('h1', {}, 'Progreso'), h('a', { class: 'boton', href: '#ajustes' }, icono('ajustes'), 'Ajustes')),
-    cifras([[num(Math.floor(dias.slice(-7).reduce((s, d) => s + d.min, 0))), 'Minutos hablando, 7 días'], [racha(camino, hoy), 'Días seguidos'], [de7('clase'), 'Lecciones, 7 días'], [de7('historia'), 'Historias, 7 días'], [new Set(c7.flatMap((s) => s.palabras ?? [])).size, 'Palabras practicadas, 7 días'], [vocab.palabras.filter(dominada).length, 'Palabras dominadas']]),
-    h('section', { class: 'bloque' }, h('h2', {}, 'Minutos por día'),
+  caja.replaceChildren(h('div', { class: 'cabeza' }, h('h1', {}, 'Progress'), h('a', { class: 'boton', href: '#ajustes' }, icono('ajustes'), 'Settings')),
+    cifras([[num(Math.floor(dias.slice(-7).reduce((s, d) => s + d.min, 0))), 'Minutes talking, 7 days'], [racha(camino, hoy), 'Days in a row'], [de7('clase'), 'Lessons, 7 days'], [de7('historia'), 'Stories, 7 days'], [new Set(c7.flatMap((s) => s.palabras ?? [])).size, 'Words practiced, 7 days'], [vocab.palabras.filter(dominada).length, 'Words mastered']]),
+    h('section', { class: 'bloque' }, h('h2', {}, 'Minutes per day'),
       barras(dias.map((d) => ({ ...d, valor: d.min, meta: d.min >= aj.metaMin })), max, (d) => `${num(Math.floor(d.min))} min`)),
-    h('section', { class: 'bloque' }, h('h2', {}, 'Tu inglés hablado, últimos 7 días'),
-      ahora.turnos ? cifras(METRICAS.map((m) => [num(ahora[m[0]], m[3]), m[1], [m[2], cambio(m)].filter(Boolean).join('. ')])) : h('p', {}, 'Habla con el asistente y aquí verás tus métricas.'),
-      h('p', { class: 'nota' }, 'Son estimaciones de la app: no equivalen a los puntajes de Preply ni miden pronunciación.')),
-    h('div', { class: 'dobles' }, h('section', { class: 'bloque' }, h('h2', {}, 'Errores más frecuentes'), errores.length ? top.map((g, i) => h('details', {}, h('summary', {}, `${g.nombre} (${g.lista.length})`),
-      h('ul', { class: 'correcciones', lang: 'en' }, g.lista.slice(-6).reverse().map((e) => h('li', {}, h('s', {}, e.said), h('b', {}, e.better), e.nota && h('small', {}, e.nota)))), ayuda[i] && h('p', {}, 'Lección: ', h('a', { href: `#lecciones/${ayuda[i].id}`, lang: 'en' }, ayuda[i].title)))) : h('p', {}, 'Aún no hay errores anotados.')),
-    h('section', { class: 'bloque' }, h('h2', {}, 'Charlas'), todas.length ? h('ul', { class: 'lista' }, [...todas].reverse().slice(0, 30).map((c) => h('li', {}, h('a', { href: `#progreso/${c.id}` }, c.eventos[0].titulo ?? 'Charla'), h('small', {}, `${fechaCorta(fechaDe(c.id))}, ${duracionMs(c.eventos) < 60000 ? 'menos de 1 min' : `${num(duracionMs(c.eventos) / 60000)} min`}`)))) : h('p', {}, 'Todavía no hay charlas guardadas.'))));
+    h('section', { class: 'bloque' }, h('h2', {}, 'Your spoken English, last 7 days'),
+      ahora.turnos ? cifras(METRICAS.map((m) => [num(ahora[m[0]], m[3]), m[1], [m[2], cambio(m)].filter(Boolean).join('. ')])) : h('p', {}, 'Talk with the assistant and you will see your numbers here.'),
+      h('p', { class: 'nota' }, 'These are estimates by the app: they are not Preply scores and they don’t measure pronunciation.')),
+    h('div', { class: 'dobles' }, h('section', { class: 'bloque' }, h('h2', {}, 'Most common mistakes'), errores.length ? top.map((g, i) => h('details', {}, h('summary', {}, `${g.nombre} (${g.lista.length})`),
+      h('ul', { class: 'correcciones', lang: 'en' }, g.lista.slice(-6).reverse().map((e) => h('li', {}, h('s', {}, e.said), h('b', {}, e.better), e.nota && h('small', {}, e.nota)))), ayuda[i] && h('p', {}, 'Lesson: ', h('a', { href: `#lecciones/${ayuda[i].id}`, lang: 'en' }, ayuda[i].title)))) : h('p', {}, 'No mistakes noted yet.')),
+    h('section', { class: 'bloque' }, h('h2', {}, 'Talks'), todas.length ? h('ul', { class: 'lista' }, [...todas].reverse().slice(0, 30).map((c) => h('li', {}, h('a', { href: `#progreso/${c.id}` }, c.eventos[0].titulo ?? 'Talk'), h('small', {}, `${fechaCorta(fechaDe(c.id))}, ${duracionMs(c.eventos) < 60000 ? 'less than 1 min' : `${num(duracionMs(c.eventos) / 60000)} min`}`)))) : h('p', {}, 'No saved talks yet.'))));
 }

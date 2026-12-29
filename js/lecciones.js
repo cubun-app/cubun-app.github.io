@@ -12,7 +12,7 @@ export async function fijas() {
 }
 export async function leccion(id) {
   const l = (await (id.startsWith('fija-') ? fijas() : lecciones())).find((x) => x.id === id);
-  if (!l) throw new Error('Esa lección no existe.');
+  if (!l) throw new Error('That lesson does not exist.');
   return l;
 }
 export async function crearLeccion({ origen, titulo, material, clave }) {
@@ -67,14 +67,14 @@ export const tocaRepasar = (l, hoy = hoyLocal()) => {
 export async function recomendadas(n = 3, nuevas = false) {
   const [lista, errores, clases, aj] = await Promise.all([fijas(), erroresTodos(), leer('clases'), ajustes()]);
   const salida = [], poner = (l, porque) => { if (l && (l.nota === null || (!nuevas && tocaRepasar(l))) && salida.length < n && !salida.some((x) => x.l.id === l.id)) salida.push({ l, porque }); };
-  poner(lista.filter((l) => tocaRepasar(l)).sort((a, b) => a.hecha.localeCompare(b.hecha))[0], 'Toca repasarla');
-  for (const g of frecuentes(errores)) { const l = await leccionPara(g.lista); poner(l, g.lista.length === 1 ? 'Por un error tuyo' : `Por ${g.lista.length} errores tuyos`); if (salida.length >= n - 1) break; }
+  poner(lista.filter((l) => tocaRepasar(l)).sort((a, b) => a.hecha.localeCompare(b.hecha))[0], 'Time to review it');
+  for (const g of frecuentes(errores)) { const l = await leccionPara(g.lista); poner(l, g.lista.length === 1 ? 'From one of your mistakes' : `From ${g.lista.length} of your mistakes`); if (salida.length >= n - 1) break; }
   for (const c of clases.canvas?.contrastes ?? []) {
     const ps = palabrasDe(c).filter((w) => w.length > 2 && w !== 'the');
-    poner(lista.find((l) => ps.length > 1 && ps.filter((w) => palabrasDe(l.title).includes(w)).length > 1), 'Lo viste en clase');
+    poner(lista.find((l) => ps.length > 1 && ps.filter((w) => palabrasDe(l.title).includes(w)).length > 1), 'You saw it in class');
   }
   const deNivel = (l) => (aj.nivel === 'B2' ? l.nivel === 'B2' : l.nivel === 'B1' || aj.nivel === 'B1-B2');
-  for (const l of [...lista.filter((l) => l.nota === null && deNivel(l)), ...lista.filter((l) => l.nota === null)]) poner(l, 'Sigue en la lista');
+  for (const l of [...lista.filter((l) => l.nota === null && deNivel(l)), ...lista.filter((l) => l.nota === null)]) poner(l, 'Next on the list');
   return salida;
 }
 
@@ -85,16 +85,16 @@ export async function sugerencias() {
   const salida = [];
   const lista = (es) => es.slice(-12).map((e) => `- "${e.said}" should be "${e.better}" (${e.nota ?? ''})`).join('\n');
   for (const i of (await misClases()).filter((x) => x.errores.length).slice(0, 3)) {
-    salida.push({ origen: 'clase', titulo: `Repaso de clase: ${i.titulo}`, detalle: `${i.errores.length} errores de tu clase`, clave: `informe-${i.id}`,
+    salida.push({ origen: 'clase', titulo: `Class review: ${i.titulo}`, detalle: `${i.errores.length} mistakes from your class`, clave: `informe-${i.id}`,
       material: `Review of a class called "${i.titulo}". Mistakes the learner made:\n${lista(i.errores)}\nClass vocabulary: ${i.palabras.slice(0, 20).map((p) => p.texto).join(', ')}` });
   }
   for (const g of frecuentes(errores).filter((x) => x.lista.length >= 2 && x.tipo !== 'other').slice(0, 3)) {
-    salida.push({ origen: 'errores', titulo: g.nombre, detalle: `${g.lista.length} errores tuyos`, clave: `tipo-${g.tipo}-${Math.floor(g.lista.length / 5)}`,
+    salida.push({ origen: 'errores', titulo: g.nombre, detalle: `${g.lista.length} of your mistakes`, clave: `tipo-${g.tipo}-${Math.floor(g.lista.length / 5)}`,
       material: `Grammar area: ${g.tipo}. Real mistakes from this learner:\n${lista(g.lista)}` });
   }
-  for (const c of clases.canvas?.contrastes ?? []) salida.push({ origen: 'canvas', titulo: c, detalle: 'De tus notas de clase', clave: `canvas-${c}`, material: `Teach the difference and use of: ${c}` });
+  for (const c of clases.canvas?.contrastes ?? []) salida.push({ origen: 'canvas', titulo: c, detalle: 'From your class notes', clave: `canvas-${c}`, material: `Teach the difference and use of: ${c}` });
   const ps = elegir(doc.palabras, hoyLocal(), 6);
-  if (ps.length >= 4) salida.push({ origen: 'palabras', titulo: 'Seis palabras tuyas', detalle: ps.map((p) => p.texto).join(', '), clave: `palabras-${ps.map((p) => p.texto).join()}`,
+  if (ps.length >= 4) salida.push({ origen: 'palabras', titulo: 'Six of your words', detalle: ps.map((p) => p.texto).join(', '), clave: `palabras-${ps.map((p) => p.texto).join()}`,
     material: `Vocabulary lesson about these words saved by the learner: ${ps.map((p) => p.texto).join('; ')}. Test meaning and natural use of every word.` });
   return salida.filter((s) => !ya.has(s.clave));
 }

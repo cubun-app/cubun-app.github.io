@@ -35,7 +35,7 @@ function caer(mensaje) {
 function pedir(datos, traspaso = []) {
   if (!obrero) {
     obrero = new Worker('js/oido-worker.js', { type: 'module' });
-    obrero.onerror = () => caer('El dictado del teléfono se detuvo.');
+    obrero.onerror = () => caer('Phone dictation stopped.');
     obrero.onmessage = ({ data }) => {
       if (data.avance) { alAvance(data.avance); return; }
       const p = pedidos.get(data.id);
@@ -57,7 +57,7 @@ export function cargarOido(avance) {
     marcar(true);
     try { await pedir({ preparar: true }); listo = true; } catch (e) {
       caer(e.message);
-      throw new Error(e.message === 'descarga' || !navigator.onLine ? 'No se pudo descargar. Revisa tu conexión e inténtalo otra vez.' : 'El dictado no pudo arrancar en este teléfono.');
+      throw new Error(e.message === 'descarga' || !navigator.onLine ? 'Could not download. Check your connection and try again.' : 'Dictation could not start on this phone.');
     } finally { cargando = null; alAvance = () => {}; }
   })();
 }

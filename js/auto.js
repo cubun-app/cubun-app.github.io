@@ -43,23 +43,23 @@ async function buscar({ forzar = false, alAvanzar = () => {} } = {}) {
   if (!(await hayExtension())) return { estado: 'sin-extension' };
   if (!forzar && Date.now() - (+localStorage.getItem(MARCA) || 0) < CADA) return { estado: 'reciente' };
   const lista = await clases(), ultima = lista.find((c) => /^\d+$/.test(c.id))?.id;
-  if (!ultima) return { estado: 'error', texto: 'Trae una primera clase con el marcador. Desde ahí, las siguientes llegan solas.' };
+  if (!ultima) return { estado: 'error', texto: 'Add your first class with the bookmark. After that, the next ones arrive by themselves.' };
   const pedirla = (visible) => new Promise((listo) => {
     let reloj;
     const fin = (x) => { dejar(); clearTimeout(reloj); listo(x); }, armar = () => { clearTimeout(reloj); reloj = setTimeout(() => { mandar({ tipo: 'cancelar' }); fin({ error: 'carga' }); }, SIN_AVANCE); };
-    const dejar = oir((x) => { if (x.tipo === 'fin') fin(x); else if (x.tipo === 'ocupada') fin({ error: 'ocupada' }); else if (x.tipo === 'avance') { armar(); alAvanzar(`Leyendo tus clases nuevas: ${x.va} de ${x.de}.`); } });
+    const dejar = oir((x) => { if (x.tipo === 'fin') fin(x); else if (x.tipo === 'ocupada') fin({ error: 'ocupada' }); else if (x.tipo === 'avance') { armar(); alAvanzar(`Reading your new classes: ${x.va} of ${x.de}.`); } });
     armar();
     mandar({ tipo: 'buscar', ultima, visible, conocidas: conocidas(lista) });
   });
   let m = await pedirla(false);
   // Si pulsaste el botón y en segundo plano no se pudo, se intenta una vez a la vista: Chrome frena las pestañas ocultas.
   if (forzar && (m.error === 'carga' || m.error === 'sesion')) m = await pedirla(true);
-  if (m.error) return { estado: 'error', texto: { sesion: 'No pude ver tus clases. Revisa que tu sesión de Preply esté iniciada en este Chrome.', ocupada: 'Ya se están buscando en otra ventana.', extension: 'La extensión cambió. Recarga Cubun.' }[m.error] ?? 'Preply no cargó. Inténtalo más tarde.' };
+  if (m.error) return { estado: 'error', texto: { sesion: 'I could not see your classes. Check that you are signed in to Preply in this Chrome.', ocupada: 'Another window is already looking for them.', extension: 'The extension changed. Reload Cubun.' }[m.error] ?? 'Preply did not load. Try later.' };
   const r = Array.isArray(m.textos) && m.textos.length ? await guardarSolas(m.textos.filter((t) => typeof t === 'string')) : null;
   if (!m.fallas) localStorage.setItem(MARCA, Date.now());
-  if (!r) return { estado: 'nada', texto: m.fallas ? 'Hay clases cuyo informe aún no está listo. Se buscarán otra vez.' : 'No hay clases nuevas.' };
+  if (!r) return { estado: 'nada', texto: m.fallas ? 'Some class reports are not ready yet. I will look again.' : 'There are no new classes.' };
   const suma = (k) => r.informes.reduce((s, i) => s + i[k].length, 0), una = r.informes.length === 1;
   dispatchEvent(new CustomEvent('sincronizado', { detail: { cambios: ['clases', 'palabras'] } }));
   if (r.agregadas.length && await hayGemini()) prepararFichas(r.agregadas).catch(() => {});       // si falla, quedan en Mis palabras para prepararlas
-  return { estado: 'traidas', informes: r.informes, texto: `${una ? 'Llegó una clase' : `Llegaron ${r.informes.length} clases`} de Preply: ${cuantos(suma('errores'), 'corrección', 'correcciones')}, ${cuantos(r.agregadas.length, 'palabra nueva', 'palabras nuevas')} y ${cuantos(suma('sonidos'), 'palabra', 'palabras')} de pronunciación.` };
+  return { estado: 'traidas', informes: r.informes, texto: `${una ? 'One class arrived' : `${r.informes.length} classes arrived`} from Preply: ${cuantos(suma('errores'), 'correction', 'corrections')}, ${cuantos(r.agregadas.length, 'new word', 'new words')} and ${cuantos(suma('sonidos'), 'pronunciation word', 'pronunciation words')}.` };
 }

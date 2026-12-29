@@ -72,6 +72,12 @@ const UNIR = {
   lecciones: creadas,
   historias: creadas,
   temas: (...dos) => { const [a, b] = dos.map(sinFuturo); return { usados: union(a.usados, b.usados), ...((a.hoy || b.hoy) && { hoy: !a.hoy ? b.hoy : !b.hoy ? a.hoy : [a.hoy, b.hoy].reduce((x, y) => { const k = (h) => `${h.fecha}|${String(h.cuando ?? 0).padStart(15, '0')}`; return k(x) === k(y) ? mayor(x, y) : k(x) > k(y) ? x : y; }) }) }; },
+  noticias: (a, b) => {
+    // Gana la que ya respondiste. El tope de días se aplica aquí también, para que lo viejo no vuelva.
+    const todas = porClave(a.lista, b.lista, (x) => x.id, (x, y) => ((x.nota ?? -1) === (y.nota ?? -1) ? mayor(x, y) : (x.nota ?? -1) > (y.nota ?? -1) ? x : y)).sort((x, y) => y.id.localeCompare(x.id));
+    const desde = todas.length ? sumarDias(todas[0].fecha, -7) : '';
+    return { lista: todas.filter((x) => x.fecha > desde) };
+  },
   ajustes: (a, b) => {
     const salida = {}, horas = {}, hora = (d, k) => (k in d ? d.horas?.[k] ?? d.cuando ?? 0 : -1);
     for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) {
@@ -87,7 +93,7 @@ const UNIR = {
 };
 export const DOCUMENTOS = Object.keys(UNIR);
 const sinVersion = ({ version, ...d }) => d;       // la versión es de cada dispositivo: no viaja
-const PROPIOS = { palabras: ['palabras', 'borradas'], fichas: ['fichas'], temas: ['usados', 'hoy'], clases: ['informes', 'canvas'], camino: ['etapas', 'sesiones', 'compras', 'protegidos', 'logros'] };
+const PROPIOS = { palabras: ['palabras', 'borradas'], fichas: ['fichas'], noticias: ['lista'], temas: ['usados', 'hoy'], clases: ['informes', 'canvas'], camino: ['etapas', 'sesiones', 'compras', 'protegidos', 'logros'] };
 /** Los campos que esta versión no conoce se conservan: una app vieja no borra lo que guardó una más nueva. */
 function ajenos(nombre, a, b) {
   const conocidos = PROPIOS[nombre];

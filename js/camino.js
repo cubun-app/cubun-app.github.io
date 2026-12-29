@@ -1,10 +1,10 @@
 // Camino de la sección Palabras: etapas, puntos, racha, cofres y logros. Funciones puras sobre el documento «camino».
 import { horaDe, claveDe, dominada, registrar, sumarDias, toca } from './vocabulario.js';
 
-export const TEMAS = { food: 'Comida', people: 'Gente y familia', city: 'Ciudad y viajes', health: 'Salud y cuerpo', nature: 'Naturaleza y campo', work: 'Trabajo y estudio',
-  money: 'Dinero y compras', tech: 'Tecnología', society: 'Sociedad y cultura', feelings: 'Carácter e ideas', actions: 'Acciones', describing: 'Describir y conectar' };
+export const TEMAS = { food: 'Food', people: 'People and family', city: 'City and travel', health: 'Health and body', nature: 'Nature and countryside', work: 'Work and study',
+  money: 'Money and shopping', tech: 'Technology', society: 'Society and culture', feelings: 'Character and ideas', actions: 'Actions', describing: 'Describing and linking' };
 /** Las palabras que llegan después de armar el camino van en su propio tramo, siempre abierto. */
-export const TRAMOS = { N: 'Tus palabras nuevas', A2: 'Base', B1: 'Intermedio', B2: 'Intermedio alto' };
+export const TRAMOS = { N: 'Your new words', A2: 'Basic', B1: 'Intermediate', B2: 'Upper intermediate' };
 export const POR_LECCION = 5, POR_ETAPA = 15, META = 40;
 export const PRECIO_PROTECTOR = 60, MAX_PROTECTORES = 2;
 export const COFRE_CADA = 3;                 // etapas superadas por cofre
@@ -63,7 +63,7 @@ export function planear(c, vocab) {
 }
 export const tituloDe = (e, etapas) => {
   const iguales = etapas.filter((x) => x.tema === e.tema && x.tramo === e.tramo);
-  return (e.tramo === 'N' ? 'Palabras nuevas' : e.tema === 'mezcla' ? 'Variado' : TEMAS[e.tema]) + (iguales.length > 1 ? ` ${iguales.indexOf(e) + 1}` : '');
+  return (e.tramo === 'N' ? 'New words' : e.tema === 'mezcla' ? 'Mixed' : TEMAS[e.tema]) + (iguales.length > 1 ? ` ${iguales.indexOf(e) + 1}` : '');
 };
 /** Reparte las palabras en lecciones parejas de hasta cinco (11 palabras: 4, 4 y 3). */
 export function leccionesDe(e) {
@@ -133,9 +133,9 @@ export function proteger(c, hoy) {
 export function misiones(c, fecha) {
   const de = delDia(c, fecha), n = [...fecha.replaceAll('-', '')].reduce((s, x) => s * 7 + +x, 0);
   const todas = [
-    ['Completa 2 lecciones de palabras', de.filter((s) => s.tipo === 'leccion').length, 2], ['Consigue 60 puntos', puntosDia(c, fecha), 60],
-    ['Acierta 8 seguidas', Math.max(0, ...de.map((s) => s.mejor ?? 0)), 8], ['Termina una práctica sin errores', de.filter((s) => s.perfecta).length, 1],
-    ['Termina 3 actividades', de.length, 3], ['Practica 12 palabras', new Set(de.flatMap((s) => s.palabras ?? [])).size, 12],
+    ['Finish 2 word lessons', de.filter((s) => s.tipo === 'leccion').length, 2], ['Get 60 points', puntosDia(c, fecha), 60],
+    ['Get 8 right in a row', Math.max(0, ...de.map((s) => s.mejor ?? 0)), 8], ['Finish a practice with no mistakes', de.filter((s) => s.perfecta).length, 1],
+    ['Finish 3 activities', de.length, 3], ['Practice 12 words', new Set(de.flatMap((s) => s.palabras ?? [])).size, 12],
   ];
   return [0, 1, 2].map((i) => todas[(n + i * (n % 2 ? 1 : 5)) % 6]).map(([texto, va, meta]) => ({ texto, va: Math.min(va, meta), meta, lista: va >= meta }));
 }
@@ -150,8 +150,8 @@ export function gemas(c) {
 }
 export function comprar(c, que, id, fecha) {
   if (c.compras.some((x) => x.id === id)) return;
-  if (que === 'protector' && (gemas(c) < PRECIO_PROTECTOR || protectores(c) >= MAX_PROTECTORES)) throw new Error(protectores(c) >= MAX_PROTECTORES ? 'Ya tienes dos protectores.' : `Te faltan ${PRECIO_PROTECTOR - gemas(c)} gemas.`);
-  if (que === 'cofre' && cofres(c).porAbrir < 1) throw new Error('No hay cofres por abrir.');
+  if (que === 'protector' && (gemas(c) < PRECIO_PROTECTOR || protectores(c) >= MAX_PROTECTORES)) throw new Error(protectores(c) >= MAX_PROTECTORES ? 'You already have two streak freezes.' : `You need ${PRECIO_PROTECTOR - gemas(c)} more gems.`);
+  if (que === 'cofre' && cofres(c).porAbrir < 1) throw new Error('There are no chests to open.');
   // El cofre lleva su número: abrirlo en dos dispositivos cuenta una sola vez.
   c.compras.push({ id: que === 'cofre' ? `cofre-${c.compras.filter((x) => x.que === 'cofre').length + 1}` : id, que, fecha });
 }
@@ -161,12 +161,12 @@ export function logros(c, vocab, hoy) {
   const vistas = new Set(c.sesiones.flatMap((s) => s.palabras ?? [])).size, r = racha(c, hoy);
   const L = (id, nombre, texto, va, meta) => ({ id, nombre, texto, va: Math.min(va, meta), meta, listo: va >= meta || !!c.logros[id] });
   return [
-    L('inicio', 'Primer paso', 'Termina tu primera lección de palabras', c.sesiones.filter((s) => s.tipo === 'leccion').length, 1),
-    L('racha3', 'Tres días', 'Practica 3 días seguidos', r, 3), L('racha7', 'Semana completa', 'Practica 7 días seguidos', r, 7), L('racha30', 'Un mes', 'Practica 30 días seguidos', r, 30),
-    L('vistas50', 'Cincuenta', 'Practica 50 palabras distintas', vistas, 50), L('vistas200', 'Doscientas', 'Practica 200 palabras distintas', vistas, 200),
-    L('perfecta5', 'Sin errores', 'Termina 5 prácticas sin errores', c.sesiones.filter((s) => s.perfecta).length, 5), L('seguidas15', 'En racha de aciertos', 'Acierta 15 seguidas', Math.max(0, ...c.sesiones.map((s) => s.mejor ?? 0)), 15),
-    L('etapa1', 'Primera etapa', 'Supera una prueba', sup, 1), L('etapa10', 'Diez etapas', 'Supera 10 pruebas', sup, 10),
-    L('dom25', 'Memoria firme', 'Domina 25 palabras', dom, 25), L('puntos1000', 'Mil puntos', 'Consigue 1.000 puntos', total(c), 1000),
+    L('inicio', 'First step', 'Finish your first word lesson', c.sesiones.filter((s) => s.tipo === 'leccion').length, 1),
+    L('racha3', 'Three days', 'Practice 3 days in a row', r, 3), L('racha7', 'Full week', 'Practice 7 days in a row', r, 7), L('racha30', 'One month', 'Practice 30 days in a row', r, 30),
+    L('vistas50', 'Fifty', 'Practice 50 different words', vistas, 50), L('vistas200', 'Two hundred', 'Practice 200 different words', vistas, 200),
+    L('perfecta5', 'No mistakes', 'Finish 5 practices with no mistakes', c.sesiones.filter((s) => s.perfecta).length, 5), L('seguidas15', 'On a roll', 'Get 15 right in a row', Math.max(0, ...c.sesiones.map((s) => s.mejor ?? 0)), 15),
+    L('etapa1', 'First stage', 'Pass one test', sup, 1), L('etapa10', 'Ten stages', 'Pass 10 tests', sup, 10),
+    L('dom25', 'Strong memory', 'Master 25 words', dom, 25), L('puntos1000', 'A thousand points', 'Get 1,000 points', total(c), 1000),
   ];
 }
 

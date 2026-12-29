@@ -1,7 +1,7 @@
 // Único punto por el que la app lee y guarda. En el PC habla con servidor.py; en la web usa el propio navegador (local.js).
 import { charlaSana, sanear } from './sano.js';
 const EN_CASA = ['127.0.0.1', 'localhost'].includes(location.hostname);
-const SIN_SERVIDOR = 'El servidor local no responde. Abre «Iniciar.cmd» en el PC.';
+const SIN_SERVIDOR = 'The local server is not responding. Open “Iniciar.cmd” on your PC.';
 let modo;
 
 /** 'pc' si hay servidor.py detrás; 'web' si son solo archivos. Con el servidor caído nunca pasa a 'web': serían otros datos. */
@@ -20,7 +20,7 @@ async function crudo(ruta, cuerpo, opciones = {}) {
   }
   if (r.ok) return r;
   const d = await r.json().catch(() => ({}));
-  const e = new Error(d.error === 'No existe' ? 'El servidor es de una versión anterior. Cierra su ventana y abre «Iniciar.cmd» otra vez.' : d.error ?? `Error ${r.status}`);
+  const e = new Error(d.error === 'No existe' ? 'The server is an older version. Close its window and open “Iniciar.cmd” again.' : d.error ?? `Error ${r.status}`);
   e.estado = r.status;
   throw e;
 }
@@ -52,7 +52,7 @@ export function actualizar(nombre, cambio, { avisar = true } = {}) {
         if (e.estado !== 409) throw e;
       }
     }
-    throw new Error('No se pudo guardar: hay otra ventana cambiando los mismos datos.');
+    throw new Error('Could not save: another window is changing the same data.');
   });
   cola = tarea.catch(() => {});
   return tarea;

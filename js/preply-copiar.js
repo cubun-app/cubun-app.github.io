@@ -19,7 +19,7 @@
   };
   const ofrecer = (resumen, texto) => {
     decir(resumen);
-    const copiar = async () => { await navigator.clipboard.writeText(texto); decir('Copiado. En Cubun ábrelo en Lecciones → Tus clases → Traer, y pégalo.'); setTimeout(() => caja.remove(), 7000); };
+    const copiar = async () => { await navigator.clipboard.writeText(texto); decir('Copiado. En Cubun ábrelo en Lessons → Your classes → Add classes, y pégalo.'); setTimeout(() => caja.remove(), 7000); };
     if (/^http/.test(CUBUN)) boton('Enviar a Cubun', () => {
       const origen = new URL(CUBUN).origin, v = window.open(`${CUBUN}#clases/recibir`, '_blank');
       const alListo = (e) => {

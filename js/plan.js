@@ -28,10 +28,10 @@ export async function planDeHoy() {
   const visto = hechas.findLast((s) => s.tipo === 'clase' || s.tipo === 'historia'), ident = visto?.id.replace(/^(clase|historia)-|-\d{4}-\d\d-\d\d$/g, '');
   const sigueAhi = visto && (ident.startsWith('fija-') || [...creadas, ...propias].some((x) => x.id === ident));        // pudo borrarse hoy mismo
   const pasos = [
-    { titulo: 'Palabras', texto: faltaRepaso ? `${cuantos(repaso, 'palabra', 'palabras')} por repasar` : sigue ? sigue.etapa.titulo : 'Tu camino está al día', href: faltaRepaso ? '#palabras/repaso' : sigue ? `#palabras/${sigue.leccion === null ? `prueba/${sigue.etapa.id}` : `leccion/${sigue.etapa.id}/${sigue.leccion}`}` : '#palabras', hecho: palabrasListas, alDia: !hizo('leccion', 'prueba', 'repaso') },
+    { titulo: 'Words', texto: faltaRepaso ? `${cuantos(repaso, 'word', 'words')} to review` : sigue ? sigue.etapa.titulo : 'Your path is up to date', href: faltaRepaso ? '#palabras/repaso' : sigue ? `#palabras/${sigue.leccion === null ? `prueba/${sigue.etapa.id}` : `leccion/${sigue.etapa.id}/${sigue.leccion}`}` : '#palabras', hecho: palabrasListas, alDia: !hizo('leccion', 'prueba', 'repaso') },
     tocaOir ? { titulo: 'Listening', texto: oir === vuelve ? `${oir.title} (again)` : oir.title, href: `#listening/${oir.id}`, idioma: 'en', hecho: estudio }
-      : { titulo: 'Lección', texto: sugerida ? sugerida.l.title : 'Las hiciste todas', href: sugerida ? `#lecciones/${sugerida.l.id}` : '#lecciones', idioma: sugerida && 'en', hecho: estudio },
-    { titulo: 'Hablar', texto: `${num(Math.floor(min))} de ${aj.metaMin} minutos`, href: sigueAhi && min < 1 ? `#hablar/${visto.tipo === 'clase' ? 'leccion' : 'historia'}/${ident}` : '#hablar', hecho: min >= aj.metaMin },
+      : { titulo: 'Lesson', texto: sugerida ? sugerida.l.title : 'You did them all', href: sugerida ? `#lecciones/${sugerida.l.id}` : '#lecciones', idioma: sugerida && 'en', hecho: estudio },
+    { titulo: 'Talk', texto: `${num(Math.floor(min))} of ${aj.metaMin} minutes`, href: sigueAhi && min < 1 ? `#hablar/${visto.tipo === 'clase' ? 'leccion' : 'historia'}/${ident}` : '#hablar', hecho: min >= aj.metaMin },
   ];
   const falta = pasos.find((p) => !p.hecho), listos = pasos.filter((p) => p.hecho).length;
   return { aj, hoy, puntos, dias, pasos, falta, listos, c: doc.c };
@@ -46,6 +46,6 @@ export async function agregarPlan(fila) {
 export async function seguirPlan(clase = 'boton principal') {
   try {
     const { falta, pasos, listos } = await planDeHoy();
-    return falta ? h('a', { class: clase, href: falta.href, onclick: () => { if (falta.href === location.hash) dispatchEvent(new HashChangeEvent('hashchange')); } }, `Seguir tu plan: ${falta.href.includes('palabras/leccion') ? 'palabras nuevas' : falta.titulo}`) : h('p', { class: 'nota' }, `Completaste el plan de hoy, ${listos} de ${pasos.length}.`);
-  } catch { return h('a', { class: clase, href: '#hoy' }, 'Volver a Hoy'); }
+    return falta ? h('a', { class: clase, href: falta.href, onclick: () => { if (falta.href === location.hash) dispatchEvent(new HashChangeEvent('hashchange')); } }, `Continue your plan: ${falta.href.includes('palabras/leccion') ? 'new words' : falta.titulo}`) : h('p', { class: 'nota' }, `You finished today’s plan, ${listos} of ${pasos.length}.`);
+  } catch { return h('a', { class: clase, href: '#hoy' }, 'Back to Today'); }
 }

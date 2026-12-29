@@ -13,8 +13,8 @@ const avisar = (cambios = []) => dispatchEvent(new CustomEvent('sincronizado', {
 export const conexion = async () => (await base.obtener('privado', 'sync').catch(() => null)) ?? null;
 export async function conectar(repo, token) {
   const nombre = repo.trim().replace(/^https:\/\/github\.com\//, '').replace(/(\.git)?\/?$/, '');
-  if (!/^[\w.-]+\/[\w.-]+$/.test(nombre)) throw new Error('Escribe el repositorio así: usuario/nombre.');
-  if (!token.trim()) throw new Error('Pega el token de GitHub.');
+  if (!/^[\w.-]+\/[\w.-]+$/.test(nombre)) throw new Error('Write the repository like this: user/name.');
+  if (!token.trim()) throw new Error('Paste the GitHub token.');
   const completo = await crearRepo(nombre, token.trim()).probar();
   await base.poner('privado', 'sync', { repo: completo, token: token.trim(), vistos: {} });
   await sincronizar();
@@ -58,7 +58,7 @@ async function pasada(con) {
     for (const nombre of DOCUMENTOS) if (subir[`${nombre}.json`]) vistos[nombre].sha = nuevas[`${nombre}.json`];
   }
   await base.cambiar('privado', 'sync', (x) => (x?.repo === con.repo ? { ...x, vistos, ultima: Date.now() } : undefined));
-  if (rotos.length) throw Object.assign(new Error(`En el repositorio está dañado: ${rotos.join(', ')}. No se tocó; lo demás quedó sincronizado.`), { cambios });
+  if (rotos.length) throw Object.assign(new Error(`Damaged in the repository: ${rotos.join(', ')}. It was not changed; everything else is synced.`), { cambios });
   return cambios;
 }
 /** Las charlas solo crecen: si un lado tiene más turnos, esa versión pasa al otro. Una dañada se salta y se nombra. */
@@ -82,7 +82,7 @@ async function pasarCharlas({ repo, archivos, subir, vistos, cambios }) {
     if (eventos && sana?.length > eventos.length) { subir[`charlas/${id}.jsonl`] = `${sana.map((e) => JSON.stringify(e)).join('\n')}\n`; v[id] = { sha: null, n: mia.eventos.length }; }      // la de aquí está más completa
   }));
   malas.push(...Object.keys(v).filter((id) => v[id].n === 0 && archivos[`charlas/${id}.jsonl`] && !malas.includes(id)));      // se recuerda mientras siga allí
-  return malas.length ? `${malas.length === 1 ? 'Una charla del repositorio está dañada y no se copió' : `${malas.length} charlas del repositorio están dañadas y no se copiaron`}: ${malas.join(', ')}.` : '';
+  return malas.length ? `${malas.length === 1 ? 'One talk in the repository is damaged and was not copied' : `${malas.length} talks in the repository are damaged and were not copied`}: ${malas.join(', ')}.` : '';
 }
 
 let enCurso, otra = false, reloj;
@@ -134,7 +134,7 @@ export async function exportar() {
 }
 const esObjeto = (x) => x && typeof x === 'object' && !Array.isArray(x);
 export async function importar(copia) {
-  if (copia?.app !== 'cubun' || copia.formato !== 1 || !esObjeto(copia.docs)) throw new Error('Ese archivo no es una copia de Cubun.');
+  if (copia?.app !== 'cubun' || copia.formato !== 1 || !esObjeto(copia.docs)) throw new Error('That file is not a Cubun backup.');
   const docs = DOCUMENTOS.filter((n) => esObjeto(copia.docs[n]));
   for (const n of docs) fusionar(n, copia.docs[n], copia.docs[n]);          // si algo está dañado, falla antes de guardar nada
   for (const n of docs) await actualizar(n, (d) => { const u = fusionar(n, d, copia.docs[n]); for (const k of Object.keys(d)) if (k !== 'version') delete d[k]; Object.assign(d, u); });

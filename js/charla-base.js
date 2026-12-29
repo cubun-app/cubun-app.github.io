@@ -31,7 +31,7 @@ export class CharlaBase extends EventTarget {
         await pedir('/api/charla', { id: this.id, evento: this.sinGuardar[0] });
         if (this.sinGuardar.shift().t === 'fin') dispatchEvent(new CustomEvent('guardado', { detail: 'charlas' }));
       }
-    }).catch(() => { if (!this.avisado) { this.avisado = true; this.emitir('aviso', { texto: 'No se está guardando la charla. Al terminar, revisa el resumen antes de cerrar.' }); } });
+    }).catch(() => { if (!this.avisado) { this.avisado = true; this.emitir('aviso', { texto: 'The talk is not being saved. When you finish, check the summary before closing.' }); } });
     return e;
   }
 
@@ -46,7 +46,7 @@ export class CharlaBase extends EventTarget {
     this.palabrasGuardadas = guardarPalabras((doc) => {
       const g = doc.palabras.find((x) => claveDe(x.texto) === claveDe(p.texto));
       if (g) registrar(g, correct, hoyLocal());
-    }).catch((e) => this.emitir('aviso', { texto: `No se guardó el progreso de «${p.texto}»: ${e.message}` }));
+    }).catch((e) => this.emitir('aviso', { texto: `The progress for “${p.texto}” was not saved: ${e.message}` }));
   }
 
   /** Hablar también suma puntos: dos por minuto, hasta treinta por charla. */

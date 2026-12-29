@@ -47,7 +47,7 @@ export class CharlaDispositivo extends CharlaBase {
       if (falla) this.pasarAGuia(falla);
       if (this.terminada) return;
       this.escrito = !hayDictado();
-      if (!(await hayVoz())) { this.muda = true; this.emitir('aviso', { texto: 'No hay una voz en inglés disponible: verás las frases escritas.' }); }
+      if (!(await hayVoz())) { this.muda = true; this.emitir('aviso', { texto: 'There is no English voice available: you will see the sentences written.' }); }
       if (this.terminada) return;
       this.cambiar('lista');
       this.vigilar();
@@ -71,7 +71,7 @@ export class CharlaDispositivo extends CharlaBase {
     let dichoAlgo = false;
     this.preparadas = (async () => {
       try { for await (const f of frases) { if (turno !== this.turno || this.terminada) break; dichoAlgo = true; lista.push(f); avisar?.(); } } catch (e) { error = e; if (turno === this.turno) this.falla = e; }
-      if (!error && !dichoAlgo && this.abierta && turno === this.turno && !this.terminada) this.falla = error = new Error('El asistente no contestó. Inténtalo otra vez.');
+      if (!error && !dichoAlgo && this.abierta && turno === this.turno && !this.terminada) this.falla = error = new Error('The assistant did not answer. Try again.');
       acabo = true;
       avisar?.();
     })();
@@ -109,7 +109,7 @@ export class CharlaDispositivo extends CharlaBase {
     this.falla = null;
     this.motor = 'guia';
     this.cerebro = new CerebroGuiado({ modo: this.modo, palabras: this.palabras });
-    this.emitir('aviso', { texto: 'El asistente falló. Sigue la guía por temas.', pasajero: true });
+    this.emitir('aviso', { texto: 'The assistant failed. The topic guide goes on.', pasajero: true });
     return this.ultimoMio ? this.cerebro.responder(this.ultimoMio) : this.cerebro.abrir();
   }
 
@@ -124,13 +124,13 @@ export class CharlaDispositivo extends CharlaBase {
     let r;
     try { r = await this.oido.promesa; } catch (e) {
       if (mia !== this.vuelta) return;
-      this.esperarToque(`${e.message} Toca el círculo para intentarlo otra vez o toca Escribir.`);
+      this.esperarToque(`${e.message} Tap the circle to try again or tap Type.`);
       return;
     }
     if (mia !== this.vuelta || r.cancelado) return;
     if (r.texto && esRuido(r)) { this.oir(); return; }
-    if (!r.texto) { this.esperarToque(r.oyo ? 'Te oí, pero no pude pasarlo a texto. Toca el círculo para repetirlo o escríbelo.' : matchMedia('(pointer: coarse)').matches ? 'No te oí. Toca el círculo para intentarlo otra vez o toca Escribir.' : ''); return; }
-    if (r.incompleto) this.emitir('aviso', { texto: 'Se perdió una parte de tu respuesta. Contesto a lo que sí entendí.', pasajero: true });
+    if (!r.texto) { this.esperarToque(r.oyo ? 'I heard you, but I could not turn it into text. Tap the circle to say it again, or type it.' : matchMedia('(pointer: coarse)').matches ? 'I didn’t hear you. Tap the circle to try again or tap Type.' : ''); return; }
+    if (r.incompleto) this.emitir('aviso', { texto: 'Part of your answer was lost. I will answer what I understood.', pasajero: true });
     this.recibir(r.texto, r.hablaMs, r.pausas).catch((e) => this.fallar(e));
   }
   /** Nunca pasa a escribir por su cuenta: eso lo eliges tú. */
@@ -263,7 +263,7 @@ export class CharlaDispositivo extends CharlaBase {
     this.vigilar();
     if (['hablando', 'pensando'].includes(this.paso)) this.repetir(false, true).catch((e) => this.fallar(e)); else this.oir();
   }
-  fallar(e) { if (!this.terminada) this.cerrarTodo(e.message ?? 'La charla se cerró.'); }
+  fallar(e) { if (!this.terminada) this.cerrarTodo(e.message ?? 'The talk closed.'); }
   terminar() { if (!this.terminada) this.cerrarTodo(''); }
   cerrarTodo(motivo) {
     if (this.sinAnotar?.length) this.anotar({ t: 'coach', texto: this.sinAnotar.join(' '), cortada: true });
