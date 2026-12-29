@@ -18,24 +18,32 @@ export function pcmAFloat(base64) {
 
 /** Micrófono: llama a alBloque({pcm, rms}) cada 40 ms. */
 export class Microfono {
+  /** Con un contexto ya abierto en un toque, el celular deja usar el micrófono en los turnos siguientes. */
+  constructor(ctx = null) { this.prestado = !!ctx; this.ctx = ctx; }
   async abrir(alBloque, alPerder) {
     this.flujo = await navigator.mediaDevices.getUserMedia({
       audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true },
     });
+    if (this.cerrado) { this.flujo.getTracks().forEach((t) => t.stop()); return; }          // se cerró mientras pedía permiso
     this.flujo.getAudioTracks()[0].onended = alPerder;   // desconectado o sin permiso a mitad de la charla
     // iPhone y Android no siempre aceptan 16 kHz en el micrófono: el worklet convierte desde la frecuencia real.
-    this.ctx = matchMedia('(pointer: coarse)').matches ? new AudioContext() : new AudioContext({ sampleRate: 16000 });
-    await this.ctx.audioWorklet.addModule('js/captura-worklet.js');
+    this.ctx ??= matchMedia('(pointer: coarse)').matches ? new AudioContext() : new AudioContext({ sampleRate: 16000 });
+    const ctx = this.ctx;
+    await (ctx.captura ??= ctx.audioWorklet.addModule('js/captura-worklet.js'));
+    if (this.cerrado) return;
     this.nodo = new AudioWorkletNode(this.ctx, 'captura', { numberOfOutputs: 0 });
     this.nodo.port.onmessage = (e) => alBloque(e.data);
-    this.ctx.createMediaStreamSource(this.flujo).connect(this.nodo);
+    this.fuente = this.ctx.createMediaStreamSource(this.flujo);
+    this.fuente.connect(this.nodo);
     await this.ctx.resume();
   }
   async cerrar() {
+    this.cerrado = true;
     this.flujo?.getTracks().forEach((t) => t.stop());
+    this.fuente?.disconnect();
     if (this.nodo) this.nodo.port.onmessage = null;
-    if (this.ctx?.state !== 'closed') await this.ctx?.close();
-    this.flujo = this.nodo = this.ctx = null;
+    if (!this.prestado && this.ctx?.state !== 'closed') await this.ctx?.close();
+    this.flujo = this.fuente = this.nodo = this.ctx = null;
   }
 }
 

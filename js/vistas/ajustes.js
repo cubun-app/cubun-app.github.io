@@ -5,13 +5,14 @@ import * as sync from '../sync.js';
 import * as base from '../base.js';
 import { hoyLocal } from '../vocabulario.js';
 import { ACENTOS } from './listening.js';
-import { hayDictado } from '../dictado.js';
+import { dictaEnTelefono, hayDictado } from '../dictado.js';
+import { estadoOido } from '../oido.js';
 import { hayVoz } from '../voz.js';
 
 const cuando = (ms) => (ms ? new Date(ms).toLocaleString('es-CO', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : 'nunca');
 
 export default async function vista(caja) {
-  const [aj, modo, con, est, voz] = await Promise.all([ajustes(), modoActual(), sync.conexion(), pedir('/api/estado'), hayVoz()]);
+  const [aj, modo, con, est, voz, enTelefono] = await Promise.all([ajustes(), modoActual(), sync.conexion(), pedir('/api/estado'), hayVoz(), dictaEnTelefono && estadoOido()]);
   const web = modo === 'web', repintar = () => vista(caja);
   const opcion = (clave, texto, valores, aValor = (v) => v) => {
     const s = h('select', { onchange: () => ajustar(clave, aValor(s.value)) }, valores.map(([v, t]) => h('option', { value: String(v), selected: String(aj[clave]) === String(v) }, t)));
@@ -99,7 +100,7 @@ export default async function vista(caja) {
       h('div', { class: 'fila' }, accion('Guardar copia', 'Preparando…', bajar), h('button', { onclick: () => archivo.click() }, 'Unir una copia')), archivo, resultado),
     h('section', { class: 'bloque' }, h('h2', {}, 'Gemini, opcional'), h('p', {}, 'La app funciona sin Gemini. Con una clave gratuita tienes además su voz, su charla en vivo y contenido a tu medida.'), gemini),
     h('section', { class: 'bloque' }, h('h2', {}, 'Este dispositivo'), h('ul', { class: 'lista' },
-      estado('Voz en inglés', voz, 'No disponible'), estado('Dictado', est.dictado || hayDictado(), 'No disponible: escribe tus respuestas'),
+      estado('Voz en inglés', voz, 'No disponible'), estado('Dictado', dictaEnTelefono ? enTelefono === 'listo' : est.dictado || hayDictado(), dictaEnTelefono ? 'Se descarga al empezar una charla' : 'No disponible: escribe tus respuestas'),
       ...(web ? [] : [estado('Asistente sin internet', est.local, 'Falta: ejecuta «python motor.py instalar»')])),
       web ? h('p', { class: 'nota' }, 'En iPhone: abre el menú Compartir de Safari y elige «Agregar a inicio». Hazlo antes de practicar y conecta la sincronización dentro de la app instalada: lo que hagas en Safari no pasa solo.') : h('p', { class: 'nota' }, h('a', { href: 'prueba.html' }, 'Diagnóstico de velocidad de Gemini'))));
   return () => removeEventListener('sincronizado', pintar);

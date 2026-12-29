@@ -10,7 +10,8 @@ import { bancoDeTemas, temaDeHoy, otroTema } from '../temas.js';
 import { duracionMs, resumir } from '../metricas.js';
 import { crearLeccion, leccion, leccionPara } from '../lecciones.js';
 import { historia } from '../historias.js';
-import { sinDictado } from '../dictado.js';
+import { dictaEnTelefono, sinDictado } from '../dictado.js';
+import { cargarOido, estadoOido, MB_DICTADO } from '../oido.js';
 import { seguirPlan } from '../plan.js';
 import repetir from './repetir.js';
 
@@ -58,7 +59,7 @@ export default async function hablar(caja, [tipo, id]) {
     h('section', { class: 'bloque' }, h('h2', {}, 'Diálogos guiados'), h('p', { class: 'nota' }, 'Seis turnos con una pista de qué decir. Sirven para romper el hielo.'),
       h('ul', { class: 'lista rejilla' }, dialogos.map((d) => h('li', {}, h('div', {}, h('a', { href: `#hablar/dialogo/${d.id}` }, d.titulo), h('small', {}, d.escena)), h('small', { class: 'nivel' }, d.nivel))))),
     actual !== 'guia' && h('section', { class: 'bloque' }, h('h2', {}, 'Situaciones abiertas'), h('ul', { class: 'enlaces' }, SITUACIONES.map(([n], i) => h('li', {}, h('a', { href: `#hablar/situacion/${i}` }, n))))),
-    h('p', { class: 'nota' }, ['gemini', 'internet'].includes(actual) ? 'Google puede usar estas conversaciones para mejorar sus productos: no hables de temas confidenciales de trabajo.' : dictaAqui ? 'Tu voz se pasa a texto en este PC y no sale de él.' : 'El navegador puede enviar tu voz a su servicio de dictado para pasarla a texto: no hables de temas confidenciales de trabajo.'),
+    h('p', { class: 'nota' }, ['gemini', 'internet'].includes(actual) ? 'Google puede usar estas conversaciones para mejorar sus productos: no hables de temas confidenciales de trabajo.' : dictaEnTelefono ? 'Tu voz se pasa a texto en este teléfono y no sale de él.' : dictaAqui ? 'Tu voz se pasa a texto en este PC y no sale de él.' : 'El navegador puede enviar tu voz a su servicio de dictado para pasarla a texto: no hables de temas confidenciales de trabajo.'),
   ].filter(Boolean));
 }
 
@@ -120,6 +121,25 @@ async function sala(caja, modo) {
     tiempo.textContent = reloj(charla.ms);
     cuadro = requestAnimationFrame(animar);
   }
+  /** En iPhone el dictado se descarga una vez. Se pide antes de empezar, con su tamaño a la vista. */
+  async function prepararVoz() {
+    const e = await estadoOido();
+    if (!caja.isConnected || charla) return;
+    const abrir = () => { circulo.disabled = false; pista.replaceChildren(...inicial); fase.textContent = 'Toca el círculo para empezar'; };
+    if (e === 'listo') { cargarOido().catch(() => {}); return; }
+    const inicial = [...pista.childNodes];
+    circulo.disabled = true;
+    fase.textContent = 'Prepara tu voz';
+    const nota = h('p', { role: 'status' }, e === 'fallo' ? 'La última vez la app se cerró al preparar el dictado: puede faltarle memoria al teléfono. Cierra otras apps e inténtalo, o responde por escrito. Con el micrófono del teclado también puedes dictar.'
+      : `Para oírte, Cubun necesita descargar una vez el dictado en inglés (${MB_DICTADO} MB). Usa wifi y deja la app abierta. Tu voz no sale del teléfono.`);
+    const bajar = h('button', { class: 'principal', onclick: async () => {
+      bajar.disabled = true;
+      nota.textContent = 'Preparando…';
+      try { await cargarOido((p) => { nota.textContent = p < 99 ? `Descargando… ${p} %` : 'Ya casi…'; }); if (!charla) { abrir(); avisar('Listo. Ya puedes hablar.', true); } } catch (err) { nota.textContent = err.message; bajar.textContent = 'Intentar otra vez'; bajar.disabled = false; }
+    } }, e === 'fallo' ? 'Intentar otra vez' : 'Descargar');
+    pista.replaceChildren(nota, h('div', { class: 'fila' }, bajar, h('button', { onclick: abrir }, 'Escribir esta vez')));
+  }
+  if (dictaEnTelefono && sinGemini) prepararVoz();
   circulo.onclick = () => {
     if (charla) { if (charla.estado === 'pausada') charla.reanudar(); else charla.tocar?.(); return; }
     avisar('');

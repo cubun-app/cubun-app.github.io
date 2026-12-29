@@ -40,9 +40,9 @@ async function frases(clase) {
 }
 
 export default async function vista(caja, clase) {
-  const [aj, lista] = await Promise.all([ajustes(), frases(clase), prepararDictado()]);
+  const [aj, lista] = await Promise.all([ajustes(), frases(clase), esIOS ? null : prepararDictado()]);
   // En el iPhone el dictado se corta solo, sobre todo en la app instalada (bugs.webkit.org 321436 y 326069): allí se graba.
-  let conDictado = hayDictado() && !(esIOS && puedeGrabar());
+  let conDictado = !esIOS && hayDictado();
   const puede = conDictado || puedeGrabar();
   const registro = new CharlaBase({ modo: { tipo: 'repetir', titulo: 'Repetir en voz alta' }, ajustes: aj });
   const notas = [];

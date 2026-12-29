@@ -3,7 +3,7 @@
 import { CharlaBase } from './charla-base.js';
 import { arreglado, corregir, ignorar, nucleo } from './corrector.js';
 import { CerebroGuiado } from './cerebros.js';
-import { dictaEnPC, escuchar, hayDictado, prepararDictado, quedoAMedias, sinDictado, soltarMicrofono } from './dictado.js';
+import { dictaEnPC, escuchar, hayDictado, permitirMicrofono, prepararDictado, quedoAMedias, sinDictado, soltarMicrofono } from './dictado.js';
 import { limpiar } from './vocabulario.js';
 import { palabrasDe } from './metricas.js';
 import { callar, decir, despertar, frasesDe, hayVoz } from './voz.js';
@@ -37,6 +37,7 @@ export class CharlaDispositivo extends CharlaBase {
   /** Debe llamarse desde un toque o clic: el celular no deja sonar nada antes. */
   async empezar() {
     despertar();
+    permitirMicrofono();
     this.cambiar('conectando');
     this.anotarInicio(this.motor);
     ignorar(this.ajustes.sinReglas);
@@ -123,20 +124,17 @@ export class CharlaDispositivo extends CharlaBase {
     let r;
     try { r = await this.oido.promesa; } catch (e) {
       if (mia !== this.vuelta) return;
-      this.usarTeclado(e.message);
+      this.esperarToque(`${e.message} Toca el círculo para intentarlo otra vez o toca Escribir.`);
       return;
     }
     if (mia !== this.vuelta || r.cancelado) return;
     if (r.texto && esRuido(r)) { this.oir(); return; }
-    this.sinOir = r.texto ? 0 : (this.sinOir ?? 0) + 1;
-    if (!r.texto && matchMedia('(pointer: coarse)').matches) {                       // en el celular el dictado a veces deja de responder sin dar error
-      if (this.sinOir > 1) { this.sinOir = 0; this.usarTeclado('No te oigo. Escribe tu respuesta o usa el micrófono de tu teclado.'); return; }
-      if (!r.oyo) this.emitir('aviso', { texto: 'No te oí. Toca el círculo para intentarlo otra vez o toca Escribir.', pasajero: true });
-    }
-    if (!r.texto) { this.paso = 'espera'; soltarMicrofono(); if (r.oyo) this.emitir('aviso', { texto: 'Te oí, pero no pude pasarlo a texto. Toca el círculo para repetirlo o escríbelo.', pasajero: true }); return; }       // no hablaste: se queda esperando un toque
+    if (!r.texto) { this.esperarToque(r.oyo ? 'Te oí, pero no pude pasarlo a texto. Toca el círculo para repetirlo o escríbelo.' : matchMedia('(pointer: coarse)').matches ? 'No te oí. Toca el círculo para intentarlo otra vez o toca Escribir.' : ''); return; }
     if (r.incompleto) this.emitir('aviso', { texto: 'Se perdió una parte de tu respuesta. Contesto a lo que sí entendí.', pasajero: true });
     this.recibir(r.texto, r.hablaMs, r.pausas).catch((e) => this.fallar(e));
   }
+  /** Nunca pasa a escribir por su cuenta: eso lo eliges tú. */
+  esperarToque(texto) { this.paso = 'espera'; soltarMicrofono(); if (texto) this.emitir('aviso', { texto, pasajero: true }); }
   /** Solo con el dictado del PC: ahí el parcial es la frase completa, no palabras sueltas. */
   adelantar(texto) {
     const dijo = simple(texto);
@@ -186,6 +184,7 @@ export class CharlaDispositivo extends CharlaBase {
   /** El círculo: corta al asistente, da por terminado tu turno o vuelve a escuchar. */
   tocar() {
     if (this.estado !== 'lista') return;
+    permitirMicrofono();
     if (this.paso === 'hablando') { this.vuelta++; callar(); this.mostrarPendiente(); this.oir(); }
     else if (this.paso === 'escuchando' && this.oido?.activo) this.oido.terminar();
     else if (this.paso === 'espera') this.oir();
@@ -258,6 +257,7 @@ export class CharlaDispositivo extends CharlaBase {
   async reanudar() {
     if (this.estado !== 'pausada') return;
     despertar();
+    permitirMicrofono();
     this.anotar({ t: 'sigue' });
     this.cambiar('lista');
     this.vigilar();
