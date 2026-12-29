@@ -1,5 +1,6 @@
 import { actualizar, ajustes, charlas, leer, nuevoId, pedir } from './almacen.js';
 import { cargarContenido } from './cerebros.js';
+import { clases as misClases } from './clases.js';
 import { frecuentes, palabrasDe, TIPOS_ERROR, tipoDe } from './metricas.js';
 import { elegir, hoyLocal, leer as leerPalabras, sumarDias } from './vocabulario.js';
 
@@ -43,7 +44,7 @@ export async function erroresTodos() {
 // Qué lección incluida trata cada error, según su explicación y su corrección.
 const TRATA = [[/needs a subject/i, 'sujeto-obligatorio'], [/bored is how/i, 'ed-ing'], [/\bage\b|use be\b|years old/i, 'edad-tener'], [/takes -s|has no -s|doesn't|third person/i, 'tercera-persona'], [/since|\bfor with a period|\bago\b/i, 'for-since'], [/present perfect|past participle/i, 'presente-perfecto'],
   [/did or didn't|past simple|finished time/i, 'pasado-simple'], [/told|\btell\b/i, 'say-tell'], [/make a|use do\b|do exercise/i, 'do-make'], [/want \+|to me\b/i, 'querer-que'], [/followed by -ing|use -ing|like going|to go\b/i, 'gerundio-infinitivo'],
-  [/better|than\b|best\b/i, 'comparativos'], [/no plural|plural and no a/i, 'incontables'], [/many\b|a lot of/i, 'muy-mucho'], [/if I|after if/i, 'condicional-2'], [/there is|there are/i, 'hay-there-is'], [/on Monday|at night|months take|next week/i, 'preposiciones-tiempo'],
+  [/\bbetter\b|(?<!rather )\bthan\b|\bbest\b/i, 'comparativos'], [/no plural|plural and no a/i, 'incontables'], [/many\b|a lot of/i, 'muy-mucho'], [/if I|after if/i, 'condicional-2'], [/there is|there are/i, 'hay-there-is'], [/on Monday|at night|months take|next week/i, 'preposiciones-tiempo'],
   [/depend|listen|married|think about|arrive|discuss|home/i, 'preposiciones-verbos'], [/after can|modal/i, 'modales-consejo'], [/\ba or an\b|\bthe\b.*article/i, 'articulos'], [/state verb/i, 'simple-continuo'], [/attend|called?\b|actually/i, 'false-friends']];
 const temaDeError = (e) => TRATA.find(([re]) => re.test(e.nota ?? ''))?.[1];
 /** La lección incluida que más ayuda con estos errores, o null. Prefiere las que aún no dominas. */
@@ -83,7 +84,7 @@ export async function sugerencias() {
   const ya = new Set(hechas.map((l) => l.clave));
   const salida = [];
   const lista = (es) => es.slice(-12).map((e) => `- "${e.said}" should be "${e.better}" (${e.nota ?? ''})`).join('\n');
-  for (const i of (clases.informes ?? []).filter((x) => x.errores.length).slice(-3).reverse()) {
+  for (const i of (await misClases()).filter((x) => x.errores.length).slice(0, 3)) {
     salida.push({ origen: 'clase', titulo: `Repaso de clase: ${i.titulo}`, detalle: `${i.errores.length} errores de tu clase`, clave: `informe-${i.id}`,
       material: `Review of a class called "${i.titulo}". Mistakes the learner made:\n${lista(i.errores)}\nClass vocabulary: ${i.palabras.slice(0, 20).map((p) => p.texto).join(', ')}` });
   }

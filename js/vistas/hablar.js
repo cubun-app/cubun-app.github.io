@@ -39,7 +39,7 @@ async function modoDe(tipo, id) {
 }
 
 export default async function hablar(caja, [tipo, id]) {
-  if (tipo === 'repetir') return repetir(caja);
+  if (tipo === 'repetir') return repetir(caja, id);
   if (tipo) return sala(caja, await modoDe(tipo, id));
   const [tema, { hay, actual, dictaAqui }, dialogos] = await Promise.all([temaDeHoy().catch(() => null), motores(), cargarContenido('dialogos')]);
   const propio = h('input', { placeholder: 'Por ejemplo: electric bikes', 'aria-label': 'Tema propio', maxlength: '120' });

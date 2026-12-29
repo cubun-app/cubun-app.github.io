@@ -54,12 +54,15 @@ function etapas(a, b) {
     .map((e) => ({ ...e, claves: e.claves.filter((k) => !vistas.has(k) && vistas.add(k)) })).filter((e) => e.claves.length);
   return [...base(gana), ...nuevas];
 }
-const cronologico = (x, y) => (x.fecha ?? '').localeCompare(y.fecha ?? '') || x.id.localeCompare(y.id);
+const cronologico = (x, y) => (x.dia || x.fecha || '').localeCompare(y.dia || y.fecha || '') || x.id.localeCompare(y.id);
 
 // Un tema con fecha de pasado mañana viene de un reloj mal puesto: se descarta.
 const sinFuturo = ({ hoy, ...d }) => ({ ...d, ...(hoy && hoy.fecha <= sumarDias(hoyLocal(), 1) && { hoy }) });
 // Un informe pegado otra vez reemplaza al anterior.
 const masNuevo = (a, b) => ((a.cuando ?? 0) === (b.cuando ?? 0) ? mayor(a, b) : (a.cuando ?? 0) > (b.cuando ?? 0) ? a : b);
+// Una versión anterior de la app guarda clases sin algunas secciones: lo que le falte a la más nueva se toma de la otra.
+const SECCIONES = ['errores', 'palabras', 'sonidos', 'sinonimos'];
+const informe = (a, b) => { const n = masNuevo(a, b), v = n === a ? b : a; return { ...n, ...Object.fromEntries(SECCIONES.filter((k) => !n[k]?.length && v[k]?.length).map((k) => [k, v[k]])) }; };
 const UNIR = {
   palabras: (a, b) => {
     const borradas = objetos(a.borradas, b.borradas, Math.max);        // clave → hora; volver a agregarla después la recupera
@@ -79,7 +82,7 @@ const UNIR = {
     }
     return { ...salida, ...(Object.keys(horas).length && { horas, cuando: Math.max(...Object.values(horas)) }) };
   },
-  clases: (a, b) => ({ informes: porClave(a.informes, b.informes, (x) => x.id, masNuevo).sort(cronologico), ...((a.canvas || b.canvas) && { canvas: { fecha: maximo(a.canvas?.fecha, b.canvas?.fecha), contrastes: union(a.canvas?.contrastes, b.canvas?.contrastes) } }) }),
+  clases: (a, b) => ({ informes: porClave(a.informes, b.informes, (x) => x.id, informe).sort(cronologico), ...((a.canvas || b.canvas) && { canvas: { fecha: maximo(a.canvas?.fecha, b.canvas?.fecha), contrastes: union(a.canvas?.contrastes, b.canvas?.contrastes) } }) }),
   camino: (a, b) => ({ etapas: etapas(a, b), sesiones: porClave(a.sesiones, b.sesiones, (x) => x.id, mayor).sort(cronologico), compras: porClave(a.compras, b.compras, (x) => x.id, mayor).sort(cronologico), protegidos: union(a.protegidos, b.protegidos).sort(), logros: objetos(a.logros, b.logros, (x, y) => (x < y ? x : y)) }),
 };
 export const DOCUMENTOS = Object.keys(UNIR);

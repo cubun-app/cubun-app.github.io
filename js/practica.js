@@ -125,7 +125,9 @@ export const prueba = (ps, todas, azar, oir = true) => mezclar(ps, azar).slice(0
 });
 
 const ESPERA_FRASE = [1, 3, 7, 14, 30];
-export const claveFrase = (e) => normal(e.better);
+/** Preply a veces da dos versiones, «A / B»: se practica la primera. */
+const version = (e) => e.better.split(/\s+\/\s+/)[0];
+export const claveFrase = (e) => normal(version(e));
 /** Cuándo toca cada frase tuya, según las prácticas guardadas: { clave: fecha }. Acertarla la aleja; fallarla la trae mañana. */
 export function agendaFrases(sesiones) {
   const m = new Map();
@@ -142,7 +144,7 @@ export function frasesDeHoy(errores, sesiones, hoy) {
   const agenda = agendaFrases(sesiones), v = new Set(), utiles = errores.filter((e) => sirve(e, v)), tocan = utiles.filter((e) => (agenda.get(claveFrase(e)) ?? '') <= hoy);
   return tocan.length ? tocan : utiles;
 }
-const sirve = (e, vistos) => { const k = normal(e.better), largo = fichasDe(e.better).length; return largo >= 3 && largo <= 14 && k !== normal(e.said) && !vistos.has(k) && !!vistos.add(k); };
+const sirve = (e, vistos) => { const k = claveFrase(e), largo = fichasDe(version(e)).length; return largo >= 3 && largo <= 18 && k !== normal(e.said) && !vistos.has(k) && !!vistos.add(k); };
 /** Cuántas frases distintas tocan hoy. */
 export function pendientesFrases(errores, sesiones, hoy) { const agenda = agendaFrases(sesiones), v = new Set(); return errores.filter((e) => sirve(e, v) && (agenda.get(claveFrase(e)) ?? '') <= hoy).length; }
 
@@ -150,7 +152,7 @@ export function pendientesFrases(errores, sesiones, hoy) { const agenda = agenda
 export function frases(errores, azar, n = 8) {
   const vistos = new Set();
   return mezclar(errores, azar).filter((e) => sirve(e, vistos)).slice(0, n).map((e) => {
-    const buenas = fichasDe(e.better), tengo = new Set(buenas.map((x) => x.toLowerCase()));
+    const buenas = fichasDe(version(e)), tengo = new Set(buenas.map((x) => x.toLowerCase()));
     const extra = [...new Set(fichasDe(e.said).map((x) => x.replace(/^\.+/, '')).filter((x) => x && !tengo.has(x.toLowerCase())))].slice(0, 3);
     return { tipo: 'ordenar', dicho: e.said, clave: claveFrase(e), nota: e.nota ?? '', buenas, piezas: mezclar([...buenas, ...extra], azar) };
   });
@@ -158,9 +160,13 @@ export function frases(errores, azar, n = 8) {
 
 // «This year we cannot…» vale igual que «We cannot… this year».
 const TIEMPO = /^(.+) ((?:every|last|next|this) (?:day|week|weekend|month|year|morning|afternoon|evening|night|summer|winter|monday|tuesday|wednesday|thursday|friday|saturday|sunday)|on (?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)s?|(?:last|next) \w+day (?:night|morning)|(?:yesterday|tomorrow) (?:morning|afternoon|evening|night)|today|yesterday|tomorrow|tonight|right now|in the (?:morning|afternoon|evening)|at night)$/;
+// «I think that…» vale igual que «I think…». Solo al agregarlo: quitarlo puede dejar la frase sin sujeto.
+const QUE = /\b(think|thought|know|knew|believe|say|said|hope|guess|feel|sure|mean) that\b/g;
+const ques = (t) => (t.match(/\bthat\b/g) ?? []).length;
+const conQue = (suya, buena, dicho) => ques(suya) > ques(buena) && suya !== normal(dicho ?? '') && suya.replace(QUE, '$1') === buena.replace(QUE, '$1');
 export function acierta(e, r, otras = []) {
   if (e.tipo === 'escribir' || e.tipo === 'dictado') return corregir(r, e.palabra, otras);
-  if (e.tipo === 'ordenar') { const suya = normal(r.join(' ')), buena = normal(e.buenas.join(' ')); return suya === buena || suya === buena.replace(TIEMPO, '$2 $1') || suya.replace(TIEMPO, '$2 $1') === buena ? 'bien' : 'mal'; }
+  if (e.tipo === 'ordenar') { const suya = normal(r.join(' ')), buena = normal(e.buenas.join(' ')); return suya === buena || suya === buena.replace(TIEMPO, '$2 $1') || suya.replace(TIEMPO, '$2 $1') === buena || conQue(suya, buena, e.dicho) ? 'bien' : 'mal'; }
   return r === e.correcta ? 'bien' : 'mal';
 }
 

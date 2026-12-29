@@ -1,7 +1,9 @@
 import { cuantos, h, num } from '../dom.js';
 import { actualizar, nuevoId } from '../almacen.js';
+import { clases } from '../clases.js';
 import { erroresTodos } from '../lecciones.js';
 import * as C from '../camino.js';
+import { claveDe } from '../vocabulario.js';
 import * as P from '../practica.js';
 import { callar, decir, hayVoz, sonar } from '../voz.js';
 import { cargar } from './camino.js';
@@ -14,6 +16,16 @@ const PIDE = { presentar: 'Palabra nueva', significado: '¿Qué significa?', inv
 async function preparar(tipo, id, n, d, oir) {
   const todas = [...d.vocab.values()];
   if (tipo === 'repaso') return { titulo: 'Repaso', ejercicios: P.repaso(C.porRepasar(d.vocab, d.hoy).slice(0, 15), todas, azar, oir) };
+  if (tipo === 'clase') {
+    const c = (await clases()).find((x) => x.id === id);
+    if (!c) throw new Error('Esa clase no está guardada.');
+    const ps = [...new Set(c.palabras.map((p) => claveDe(p.texto)))].map((k) => d.vocab.get(k)).filter((p) => p && (p.mia || p.usos)), nuevas = ps.filter((p) => !p.usos).slice(0, 5);
+    return { titulo: c.titulo, tipo: 'vocabulario', volver: `#clases/${id}`, ejercicios: nuevas.length > 1 ? P.leccion(nuevas, 1, todas, azar, oir) : P.repaso([...ps].sort((a, b) => a.nivel - b.nivel).slice(0, 12), todas, azar, oir) };
+  }
+  if (tipo === 'frases' && id) {
+    const cs = await clases(), c = cs.find((x) => x.id === id), es = c ? c.errores : cs.flatMap((x) => x.errores);
+    return { titulo: c ? c.titulo : 'Frases de tus clases', volver: c ? `#clases/${id}` : '#clases', ejercicios: P.frases(P.frasesDeHoy(es, d.c.sesiones, d.hoy), azar) };
+  }
   if (tipo === 'frases') return { titulo: 'Mis frases', ejercicios: P.frases(P.frasesDeHoy(await erroresTodos(), d.c.sesiones, d.hoy), azar) };
   if (tipo === 'rapida') {
     const sabidas = todas.filter((p) => p.usos > 0);
@@ -34,7 +46,7 @@ export default async function vista(caja, [tipo, id, n]) {
   const d = await cargar();
   let oir = await hayVoz();
   const plan = await preparar(tipo, id, n, d, oir);
-  if (!plan.ejercicios.length) { caja.replaceChildren(h('a', { class: 'volver', href: '#palabras' }, 'Palabras'), h('h1', {}, 'Nada por practicar aquí'), h('p', {}, 'Sigue con tu próxima lección.'), h('a', { class: 'boton principal', href: '#palabras' }, 'Ir al camino')); return; }
+  if (!plan.ejercicios.length) { caja.replaceChildren(h('a', { class: 'volver', href: '#palabras' }, 'Palabras'), h('h1', {}, 'Nada por practicar aquí'), h('p', {}, 'Sigue con tu próxima lección.'), h('a', { class: 'boton principal', href: plan.volver ?? '#palabras' }, plan.volver ? 'Volver a la clase' : 'Ir al camino')); return; }
   const { aj, hoy, vocab } = d, todas = [...vocab.values()], textos = todas.map((p) => p.texto);
   const pr = new P.Practica(plan.ejercicios, { vidas: plan.vidas ?? null });
   const sesion = nuevoId(), rapida = tipo === 'rapida';
@@ -46,7 +58,7 @@ export default async function vista(caja, [tipo, id, n]) {
   const cuerpo = h('div', { class: 'ejercicio' }), pie = h('footer', { class: 'respuesta' });
   let seguro = false;
   const salir = h('button', { class: 'discreto', 'aria-label': 'Salir de la práctica', onclick: () => {
-    if (seguro || !pr.calificados) { location.hash = 'palabras'; return; }
+    if (seguro || !pr.calificados) { location.hash = plan.volver ?? 'palabras'; return; }
     seguro = true;
     salir.textContent = 'Salir sin guardar';
     salir.removeAttribute('aria-label');
@@ -259,11 +271,11 @@ export default async function vista(caja, [tipo, id, n]) {
     const superada = tipo === 'prueba' ? pr.superada : undefined, perfecta = pr.calificados > 0 && pr.bien === pr.calificados && !rapida;
     const resultados = rapida || tipo === 'frases' ? [] : pr.resultados();
     const datos = { bien: pr.bien, calificados: pr.calificados, mejor: pr.mejor, superada, perfecta };
-    const s = { id: sesion, fecha: hoy, tipo, puntos: C.puntuar(tipo, datos), bien: pr.bien, de: pr.calificados, mejor: pr.mejor, ...(perfecta && { perfecta }), palabras: rapida || tipo === 'frases' ? [] : [...pr.palabras.keys()].map((t) => t.toLowerCase()),
+    const s = { id: sesion, fecha: hoy, tipo: plan.tipo ?? tipo, puntos: C.puntuar(plan.tipo ?? tipo, datos), bien: pr.bien, de: pr.calificados, mejor: pr.mejor, ...(perfecta && { perfecta }), palabras: rapida || tipo === 'frases' ? [] : [...pr.palabras.keys()].map((t) => t.toLowerCase()),
       ...(plan.etapa && { etapa: plan.etapa.id }), ...(plan.ronda && { leccion: plan.leccion, ronda: plan.ronda }), ...(tipo === 'prueba' && { superada }), ...(pr.frases.length && { frases: pr.frases }) };
     const titulo = tipo === 'prueba' ? (superada ? 'Etapa superada' : 'No pasaste la prueba esta vez') : perfecta ? 'Sin un solo error' : rapida ? 'Se acabó el tiempo' : 'Lección terminada'.replace('Lección', tipo === 'leccion' ? 'Lección' : 'Práctica');
     const estado = h('p', { class: 'nota', role: 'status' }, 'Guardando…'), extra = h('div');
-    const seguir = h('a', { class: 'boton', href: '#palabras' }, 'Volver a Palabras');
+    const seguir = h('a', { class: 'boton', href: plan.volver ?? '#palabras' }, plan.volver ? 'Volver a la clase' : 'Volver a Palabras');
     const falladas = resultados.filter((r) => !r.bien).map((r) => vocab.get(r.clave)).filter(Boolean);
     caja.replaceChildren(...[h('h1', { tabIndex: -1 }, titulo), h('p', { class: 'nota' }, plan.titulo), superada === false && h('p', {}, `Se permitían ${plan.vidas} fallos de ${plan.ejercicios.length}. Repasa estas palabras e inténtalo otra vez.`.replace('Se permitían 1 fallos', 'Se permitía 1 fallo')), plan.ronda && h('p', { class: 'estrellas grandes', role: 'img', 'aria-label': `${plan.ronda} de 3 estrellas` }, [1, 2, 3].map((i) => h('i', { class: i <= plan.ronda ? 'llena' : '' }, '★'))), plan.ronda < 3 && h('p', { class: 'nota' }, `Vuelta ${plan.ronda} de 3. ${plan.ronda === 1 ? 'En la siguiente recuerdas más' : 'En la tercera las escribes'}.`),
       h('div', { class: 'marcador-dia' }, h('div', {}, h('b', {}, `+${s.puntos}`), h('small', {}, 'Puntos')), h('div', {}, h('b', {}, `${num(pr.calificados ? (pr.bien * 100) / pr.calificados : 0)} %`), h('small', {}, 'Aciertos')), h('div', {}, h('b', {}, String(pr.mejor)), h('small', {}, 'Seguidas'))),

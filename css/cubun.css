@@ -160,3 +160,7 @@ fieldset { border: 1px solid var(--linea); border-radius: var(--radio-chico); ma
   .sala { padding-inline: max(20px, env(safe-area-inset-left)) max(20px, env(safe-area-inset-right)); padding-block: 8px; } .circulo { width: 74px; } .sala .centro { gap: 4px; } .sala .frase { min-height: 0; } .ayudas, .escribir { gap: 8px; } .sala footer { margin-top: 6px; } }
 @media (min-width: 721px) { body:is(.en-charla, .en-practica) { padding-left: 0; } }
 @media (prefers-reduced-motion: reduce) { .nucleo, .onda, .orbe { transition: none !important; animation: none !important; } }
+mark { background: none; color: inherit; text-decoration: underline; text-decoration-color: var(--ambar); text-decoration-thickness: .14em; text-underline-offset: .18em; }
+.correcciones .nota { margin: 2px 0 0; } .sinonimos span { color: var(--suave); display: block; }
+.sinonimos { margin-bottom: 14px; } .bloque h3 { font-size: 1rem; margin: 18px 0 4px; }
+.previa:not(:empty) { margin-bottom: 22px; }

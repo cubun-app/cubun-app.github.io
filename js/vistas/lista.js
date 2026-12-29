@@ -1,9 +1,11 @@
 import { h, accion, cifras, cuantos, fechaCorta } from '../dom.js';
-import { actualizar as guardar, hayGemini, leer as leerDoc, pedir } from '../almacen.js';
+import { actualizar as guardar, hayGemini, leer as leerDoc } from '../almacen.js';
 import { actualizar, claveDe, combinar, dominada, hoyLocal, leer, toca, DOMINADA } from '../vocabulario.js';
-import { reconocer } from '../preply.js';
+import { buzon, reconocer } from '../preply.js';
+import { prepararFichas } from '../clases.js';
 import { hueco } from '../practica.js';
 import { pestanas } from './camino.js';
+import { casillas, marcador, revisarInformes } from './clases.js';
 
 export default async function vista(caja) {
   const hoy = hoyLocal();
@@ -16,8 +18,6 @@ export default async function vista(caja) {
   const buscar = h('input', { type: 'search', placeholder: 'Buscar', 'aria-label': 'Buscar palabra', oninput: () => pintar() });
   const filtro = h('select', { 'aria-label': 'Mostrar', onchange: () => pintar() }, [['todas', 'Todas'], ['proceso', 'En repaso'], ['nuevas', 'Sin practicar'], ['dominadas', 'Dominadas']].map(([v, t]) => h('option', { value: v }, t)));
   const texto = h('textarea', { rows: '5', 'aria-label': 'Texto copiado de Preply' });
-  const marcador = h('a', { class: 'marcador', onclick: (e) => { e.preventDefault(); previa.textContent = 'Ese botón no se pulsa aquí: arrástralo a la barra de marcadores.'; } }, 'Copiar Preply');
-  fetch('js/preply-copiar.js').then((r) => r.text()).then((t) => { marcador.href = `javascript:${encodeURIComponent(t)}`; });
 
   function pintar() {
     numeros.replaceChildren(cifras([[palabras.length, 'Palabras'], [palabras.filter((p) => !dominada(p) && !p.proxima).length, 'Sin practicar'], [palabras.filter((p) => toca(p, hoy)).length, 'Para repasar hoy'], [palabras.filter(dominada).length, 'Dominadas']]));
@@ -71,13 +71,7 @@ export default async function vista(caja) {
     pendientes.append(h('section', { class: 'bloque' }, cuenta,
       h('p', {}, 'Necesitan traducción y ejemplos para entrar al camino. Se preparan una sola vez.'),
       gemini && accion('Preparar con Gemini', 'Preparando, puede tardar un par de minutos…', async () => {
-        let quedan = faltan.map((p) => p.texto), sin = 0;
-        while (quedan.length) {
-          const r = await pedir('/api/estudio/fichas', { palabras: quedan.slice(0, 30) });
-          await guardarFichas(Object.fromEntries(Object.entries(r.fichas).map(([t, f]) => [claveDe(t), f])));
-          sin += r.faltan.length;
-          quedan = quedan.slice(30);
-        }
+        const sin = await prepararFichas(faltan.map((p) => p.texto), (todas) => { fichas = todas; });
         pintar();
         if (sin) throw new Error(`${sin} no salieron bien. Inténtalo otra vez o complétalas a mano.`);
       }, 'principal'),
@@ -89,11 +83,6 @@ export default async function vista(caja) {
     pintar();
     return `${cuantos(r.agregadas, 'nueva', 'nuevas')}, ${cuantos(r.repetidas, 'ya estaba', 'ya estaban')}.`;
   };
-  const casillas = (titulo, items, marcadas) => {
-    const cajas = items.map((t) => h('label', {}, h('input', { type: 'checkbox', checked: marcadas, value: t }), t));
-    return { nodo: items.length > 0 && h('fieldset', {}, h('legend', {}, `${titulo} (${items.length})`), h('div', { class: 'casillas', lang: 'en' }, cajas)), elegidas: () => cajas.map((l) => l.firstChild).filter((c) => c.checked).map((c) => c.value) };
-  };
-
   function revisar() {
     const r = reconocer(texto.value);
     const conocidas = new Set(palabras.map((p) => claveDe(p.texto)));
@@ -114,24 +103,18 @@ export default async function vista(caja) {
         }, 'principal'));
       return;
     }
-    const inf = r.informe;
-    const a = casillas('Palabras nuevas', inf.palabras.filter((p) => p.nivel !== 'A1' && !conocidas.has(claveDe(p.texto))).map((p) => p.texto), true);
-    previa.replaceChildren(h('p', {}, `Clase «${inf.titulo}», ${inf.fecha}: ${cuantos(inf.errores.length, 'error corregido', 'errores corregidos')} y ${cuantos(inf.palabras.length, 'palabra', 'palabras')}.`),
-      h('ul', { class: 'correcciones', lang: 'en' }, inf.errores.map((e) => h('li', {}, h('s', {}, e.said), h('b', {}, e.better)))), a.nodo || '',
-      accion('Guardar', 'Guardando…', async () => {
-        const t = await importar(a.elegidas().map((x) => ({ texto: x, preply: 'informe' })));
-        await guardar('clases', (doc) => { doc.informes = [...(doc.informes ?? []).filter((x) => x.id !== inf.id), { ...inf, cuando: Date.now() }]; });
-        cerrar(`Clase guardada. Palabras: ${t} Sus errores ya cuentan para elegir tus lecciones.`);
-      }, 'principal'));
+    if (!r.informes.length) { previa.textContent = 'No encontré una clase en ese texto.'; return; }
+    return revisarInformes(previa, r.informes, importar).then(() => { texto.value = ''; });
   }
 
   caja.replaceChildren(h('h1', {}, 'Palabras'), pestanas('lista'), numeros, pendientes,
     h('details', { class: 'bloque', open: !palabras.length }, h('summary', {}, 'Agregar palabras'),
       h('p', {}, 'Escribe o pega una por línea. Si quieres, con su traducción: «rural = del campo».'),
       texto, accion('Revisar', 'Leyendo…', async () => revisar(), 'principal'), previa,
-      h('details', {}, h('summary', {}, 'Traerlas de Preply'), h('ol', {}, h('li', {}, 'Una sola vez, en el PC: arrastra ', marcador, ' a la barra de marcadores de Chrome (Ctrl+Mayús+B la muestra).'),
-        h('li', {}, 'Ábrelo en tu ', h('a', { href: 'https://preply.com/en/practice/vocab-bank', target: '_blank', rel: 'noopener noreferrer' }, 'vocabulario'), ', en las notas de tu clase (Canvas) o en el informe de una clase (Lesson Insights), y pulsa «Copiar para Cubun».'),
-        h('li', {}, 'Pega arriba y revisa. También sirve copiar la página entera del informe.')))),
+      h('details', {}, h('summary', {}, 'Traerlas de Preply'), h('ol', {}, h('li', {}, 'Una sola vez, en el PC: arrastra ', marcador((t) => { previa.textContent = t; }), ' a la barra de marcadores de Chrome (Ctrl+Mayús+B la muestra).'),
+        h('li', {}, 'Ábrelo en tu ', h('a', { href: 'https://preply.com/en/practice/vocab-bank', target: '_blank', rel: 'noopener noreferrer' }, 'vocabulario'), ', en las notas de tu clase (Canvas) o en el informe de una clase (Lesson Insights), y pulsa el marcador.'),
+        h('li', {}, 'Pega arriba y revisa. Tus clases quedan en ', h('a', { href: '#clases' }, 'Tus clases'), '.')))),
     h('div', { class: 'fila' }, buscar, filtro), lista);
   pintar();
+  if (buzon.texto) { texto.value = buzon.texto; buzon.texto = ''; texto.closest('details').open = true; await revisar(); }
 }

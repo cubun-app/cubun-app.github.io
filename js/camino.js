@@ -171,7 +171,7 @@ export function logros(c, vocab, hoy) {
 }
 
 export function puntuar(tipo, { bien, calificados, mejor, superada, perfecta }) {
-  const base = { leccion: 10, repaso: 10, frases: 10, prueba: superada ? 20 : 0, rapida: 0 }[tipo];
+  const base = { leccion: 10, repaso: 10, frases: 10, vocabulario: 10, prueba: superada ? 20 : 0, rapida: 0 }[tipo];
   return base + bien + (perfecta && calificados >= 8 ? 5 : 0) + (mejor >= 10 ? 5 : 0);
 }
 /** Guarda una práctica terminada. Repetir la llamada con el mismo id no la duplica. */

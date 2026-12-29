@@ -1,29 +1,42 @@
-/* Marcador para Preply. Reconoce la página: vocabulario, canvas o informe de clase, y copia su texto.
-   Solo lee: hace scroll, cambia de pestaña y despliega «See all». Nunca marca, borra ni escribe nada. */
+/* Marcador para Preply; va precedido de extension/leer.js. Reconoce la página: vocabulario, canvas o informe de clase, y le pasa su texto a Cubun.
+   Solo lee: hace scroll, cambia de pestaña o de clase y despliega «See all». Nunca marca, borra ni escribe nada. */
 (async () => {
-  const ruta = location.pathname;
+  const CUBUN = '__CUBUN__', ruta = location.pathname;
   document.getElementById('english-coach')?.remove();
   const caja = document.createElement('div');
   caja.id = 'english-coach';
-  caja.style.cssText = 'position:fixed;right:20px;top:20px;z-index:2147483647;background:#fff;color:#1d2329;border:2px solid #0b6e5f;border-radius:10px;padding:16px;font:16px/1.4 sans-serif;max-width:320px';
+  caja.style.cssText = 'position:fixed;right:20px;top:20px;z-index:2147483647;background:#fff;color:#14241f;border:2px solid #0b6b5d;border-radius:14px;padding:16px;font:16px/1.4 sans-serif;max-width:330px;box-shadow:0 8px 30px #0003';
   document.body.append(caja);
   const decir = (t) => { caja.textContent = t; };
   const esperar = (ms) => new Promise((r) => setTimeout(r, ms));
+  const boton = (texto, f, principal) => {
+    const b = document.createElement('button');
+    b.textContent = texto;
+    b.style.cssText = `display:block;width:100%;margin-top:10px;padding:10px 14px;border:1px solid #0b6b5d;border-radius:9px;font:inherit;cursor:pointer;${principal ? 'background:#0b6b5d;color:#fff' : 'background:#fff;color:#0b6b5d'}`;
+    b.onclick = f;
+    caja.append(b);
+    return b;
+  };
   const ofrecer = (resumen, texto) => {
     decir(resumen);
-    const boton = document.createElement('button');
-    boton.textContent = 'Copiar para Cubun';
-    boton.style.cssText = 'display:block;margin-top:10px;padding:8px 14px;border:0;border-radius:8px;background:#0b6e5f;color:#fff;font:inherit;cursor:pointer';
-    boton.dataset.texto = texto;
-    boton.onclick = async () => {
-      await navigator.clipboard.writeText(texto);
-      decir('Copiado. Pégalo en Palabras → Traer de Preply.');
-      setTimeout(() => caja.remove(), 5000);
-    };
-    caja.append(boton);
+    const copiar = async () => { await navigator.clipboard.writeText(texto); decir('Copiado. En Cubun ábrelo en Lecciones → Tus clases → Traer, y pégalo.'); setTimeout(() => caja.remove(), 7000); };
+    if (/^http/.test(CUBUN)) boton('Enviar a Cubun', () => {
+      const origen = new URL(CUBUN).origin, v = window.open(`${CUBUN}#clases/recibir`, '_blank');
+      const alListo = (e) => {
+        if (e.origin !== origen || e.source !== v || e.data !== 'cubun-listo') return;
+        removeEventListener('message', alListo);
+        clearTimeout(reloj);
+        v.postMessage({ cubun: texto }, origen);
+        decir('Enviado. Revísalo en la pestaña de Cubun.');
+        setTimeout(() => caja.remove(), 5000);
+      };
+      addEventListener('message', alListo);
+      const reloj = setTimeout(() => { removeEventListener('message', alListo); decir('Cubun no respondió. Ábrelo en este PC y repite, o copia el texto.'); boton('Copiar', copiar); }, 12000);
+    }, true);
+    boton('Copiar', copiar).dataset.texto = texto;
   };
   if (!location.hostname.endsWith('preply.com') || !/vocab-bank|\/canvas\/|lesson-insights/.test(ruta)) {
-    decir('Abre en Preply tu vocabulario (Practice → Vocabulary → View all), el Canvas o un informe de clase (Lesson Insights), y pulsa otra vez el marcador.');
+    decir('Abre en Preply un informe de clase (Lesson Insights), tu vocabulario (Practice → Vocabulary → View all) o el Canvas, y pulsa otra vez el marcador.');
     setTimeout(() => caja.remove(), 9000);
     return;
   }
@@ -33,14 +46,20 @@
     return ofrecer(`Página del canvas leída: ${texto.split('\n').filter((l) => l.trim()).length} líneas. Si tienes más páginas, repite en cada una.`, 'ENGLISH-COACH canvas\n' + texto);
   }
   if (ruta.includes('lesson-insights')) {
-    decir('Leyendo el informe…');
-    for (const nombre of ['See all grammar feedback', 'See all vocabulary']) {
-      [...document.querySelectorAll('button')].find((b) => b.textContent.includes(nombre))?.click();
-      await esperar(1500);
-    }
-    const texto = document.body.innerText.replace(caja.innerText, '');
-    if (!texto.includes('You said') && !texto.includes('Key vocabulary')) return decir('El informe aún no carga. Espera y pulsa otra vez.');
-    return ofrecer('Informe de clase leído.', `ENGLISH-COACH informe ${ruta.match(/(\d+)/)?.[1] ?? ''}\n${texto}`);
+    const una = async () => {
+      decir('Leyendo esta clase…');
+      const t = await leerPreply.clase();
+      if (t) ofrecer('Clase leída.', t); else decir('El informe aún no carga. Espera y pulsa otra vez.');
+    };
+    const todas = async () => {
+      const { textos, fallas } = await leerPreply.todas({ avisar: (va, de) => decir(`Leyendo tus clases: ${va} de ${de}. No cambies de pestaña…`) });
+      if (!textos.length) return decir('No pude leer tus clases. Recarga la página y prueba con «Solo esta clase».');
+      ofrecer(`${textos.length} clases leídas.${fallas ? ` ${fallas} no tenían informe o no cargaron.` : ''}`, textos.join('\n'));
+    };
+    decir('¿Qué quieres traer a Cubun?');
+    boton('Solo esta clase', una, true);
+    if (leerPreply.selector()) boton('Todas mis clases', todas);
+    return;
   }
   const main = document.querySelector('main');
   const PREFIJO = /^(Open|Close) details for /;

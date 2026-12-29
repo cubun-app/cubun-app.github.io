@@ -1,5 +1,6 @@
 import { h, accion, cuestionario } from '../dom.js';
 import { ajustes, hayGemini } from '../almacen.js';
+import { clases } from '../clases.js';
 import { callar, decir } from '../voz.js';
 import { sumar } from '../avance.js';
 import { agregarPlan } from '../plan.js';
@@ -10,7 +11,7 @@ const nota = (l) => h('small', { class: l.nota === null ? 'oculto' : 'sello' }, 
 
 export default async function vista(caja, [id]) {
   if (id) return una(caja, await leccion(id));
-  const [hechas, todas, sigue, gemini, ideas] = await Promise.all([lecciones(), fijas(), recomendadas(), hayGemini(), sugerencias()]);
+  const [hechas, todas, sigue, gemini, ideas, misClases] = await Promise.all([lecciones(), fijas(), recomendadas(), hayGemini(), sugerencias(), clases()]);
   const abrir = async (s) => { location.hash = `lecciones/${(await crearLeccion(s)).id}`; };
   const propio = h('input', { placeholder: 'Por ejemplo: reported speech', 'aria-label': 'Tema de la lección', maxlength: '200' });
   const fila = (s) => h('li', {}, h('div', {}, h('strong', { lang: s.origen === 'canvas' ? 'en' : 'es' }, s.titulo), h('small', {}, s.detalle)), accion('Crear', 'Creando…', () => abrir(s)));
@@ -20,6 +21,8 @@ export default async function vista(caja, [id]) {
   caja.replaceChildren(...[
     h('h1', {}, 'Lecciones'),
     sigue.length > 0 && h('section', { class: 'bloque' }, h('h2', {}, 'Para ti'), h('ul', { class: 'lista rejilla tres' }, sigue.map(({ l, porque }) => h('li', {}, h('div', {}, h('a', { href: `#lecciones/${l.id}`, lang: 'en' }, l.title), h('small', {}, porque)), nota(l))))),
+    h('section', { class: 'bloque' }, h('h2', {}, 'Tus clases'), misClases.length ? h('ul', { class: 'lista rejilla tres' }, misClases.slice(0, 3).map((c) => h('li', {}, h('div', {}, h('a', { href: `#clases/${c.id}`, lang: 'en' }, c.titulo), h('small', {}, 'Gramática, vocabulario y pronunciación'))))) : h('p', {}, 'Practica la gramática, el vocabulario y la pronunciación de tus clases de Preply.'),
+      h('div', { class: 'fila' }, misClases.length > 0 && h('a', { class: 'boton', href: '#clases' }, `Ver ${misClases.length === 1 ? 'tu clase' : `las ${misClases.length}`}`), h('a', { class: 'boton', href: '#clases/traer' }, 'Traer clases'))),
     h('section', { class: 'bloque' }, h('h2', {}, 'Todas las lecciones'), h('p', { class: 'nota' }, `${bien} de ${todas.length} con 80 % o más`),
       [...grupos].map(([g, ls]) => h('details', {}, h('summary', {}, `${g} (${ls.length})`), h('ul', { class: 'lista rejilla' }, ls.map((l) => h('li', {}, h('div', {}, h('a', { href: `#lecciones/${l.id}`, lang: 'en' }, l.title), h('small', {}, l.nivel)), nota(l))))))),
     (hechas.length > 0 || gemini) && h('section', { class: 'bloque' }, h('h2', {}, 'A tu medida'),

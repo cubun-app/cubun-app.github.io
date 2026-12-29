@@ -29,7 +29,7 @@ const REGLAS = {
   historias: creadas((l) => txt(l.text), { questions: (x) => lista(x, pregunta), words: (x) => lista(x, (w) => obj(w) && txt(w.word)) }, { questions: [], words: [] }),
   temas: (d) => campos(d, { usados: textos, hoy: (t) => (obj(t) && dia(t.fecha) && txt(t.title) && Array.isArray(t.questions) ? { ...campos(t, { url: enlace }), questions: textos(t.questions), words: Array.isArray(t.words) ? t.words : [] } : undefined) }),
   ajustes: (d) => campos(d, { nivel: o(txt), silencioMs: o(num), acento: o(txt), metaMin: o(num), metaPuntos: o(num), sonido: o((x) => typeof x === 'boolean'), dictado: o(txt), motor: o(txt), temas: (x) => (Array.isArray(x) ? textos(x) : undefined), sinReglas: textos, cuando: o(num), horas: (x) => mapa(x, num) }),
-  clases: (d) => campos(d, { informes: (x) => lista(x, (i) => conId(i)).map((i) => campos({ errores: [], palabras: [], ...i }, { errores: (e) => lista(e, error), palabras: (p) => lista(p, (y) => obj(y) && txt(y.texto)), fecha: o(txt, ''), titulo: o(txt, 'Clase') })), canvas: (c) => (obj(c) ? { ...c, contrastes: textos(c.contrastes) } : undefined) }),
+  clases: (d) => campos(d, { informes: (x) => lista(x, (i) => conId(i)).map((i) => campos({ errores: [], palabras: [], ...i }, { errores: (e) => lista(e, error).map((x) => campos(x, { nota: o(txt, '') })), palabras: (p) => lista(p, (y) => obj(y) && txt(y.texto)).map((x) => campos(x, { nivel: o(txt, '') })), fecha: o(txt, ''), titulo: o(txt, 'Clase'), dia: o(dia, ''), hora: o(txt, ''), sinonimos: (e) => lista(e, error), sonidos: (e) => lista(e, (y) => obj(y) && txt(y.palabra) && y.palabra.trim() !== '' && txt(y.frase)) })), canvas: (c) => (obj(c) ? { ...c, contrastes: textos(c.contrastes) } : undefined) }),
   camino: (d) => campos(d, { etapas: (x) => lista(x, (e) => conId(e) && txt(e.tramo) && Array.isArray(e.claves) && e.claves.length > 0 && e.claves.every(txt)), sesiones: (x) => lista(x, (s) => conId(s) && dia(s.fecha) && txt(s.tipo)).map((s) => campos(s, { puntos: o(num, 0), palabras: textos, frases: o((x) => Array.isArray(x) && x.every((f) => txt(f?.k))), mejor: o(num, 0) })), compras: (x) => lista(x, (c) => conId(c) && txt(c.que)).map((c) => campos(c, { fecha: o(txt) })), protegidos: (x) => lista(x, dia), logros: (x) => mapa(x, (v) => v !== null && v !== undefined) }),
 };
 export const sanear = (nombre, doc) => REGLAS[nombre](obj(doc) ? doc : {});
@@ -37,6 +37,6 @@ export const sanear = (nombre, doc) => REGLAS[nombre](obj(doc) ? doc : {});
 const EVENTO = { yo: (e) => txt(e.texto), coach: (e) => txt(e.texto), error, repite: (e) => txt(e.frase), palabra: (e) => txt(e.texto) };
 /** Eventos válidos de una charla, o null si no se puede usar. */
 export function charlaSana(eventos) {
-  const s = lista(eventos, (e) => obj(e) && txt(e.t) && num(e.ms ?? 0) && (!Object.hasOwn(EVENTO, e.t) || EVENTO[e.t](e))).map((e) => campos(e, { hablaMs: o(num, 0), pausas: (x) => lista(x, num), texto: o(txt, ''), titulo: o(txt, 'Charla'), reglas: textos, nota: o(txt, '') }));
+  const s = lista(eventos, (e) => obj(e) && txt(e.t) && num(e.ms ?? 0) && (!Object.hasOwn(EVENTO, e.t) || EVENTO[e.t](e))).map((e) => campos(e, { hablaMs: o(num, 0), pausas: (x) => lista(x, num), texto: o(txt, ''), titulo: o(txt, 'Charla'), reglas: textos, nota: o(txt, ''), foco: o(txt) }));
   return s[0]?.t === 'inicio' ? s : null;
 }

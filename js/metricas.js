@@ -77,7 +77,7 @@ export const TIPOS_ERROR = {
 export function tipoDe(texto = '') {
   const t = texto.toLowerCase();
   for (const [clave, patron] of [['verb pattern', /pattern|gerund|infinitive/], ['article', /article|determiner/], ['preposition', /preposition/], ['agreement', /agreement/],
-    ['verb tense', /tense|present|past|future|perfect|conditional|continuous/], ['word order', /order/], ['pronoun', /pronoun/], ['plural', /plural|noun/], ['word choice', /choice|vocab|collocation/]]) if (patron.test(t)) return clave;
+    ['verb tense', /tense|present|past|future|perfect|conditional|continuous/], ['word order', /order|structure|clause/], ['pronoun', /pronoun/], ['plural', /plural|noun/], ['word choice', /choice|vocab|collocation/]]) if (patron.test(t)) return clave;
   return 'other';
 }
 export function frecuentes(errores) {
