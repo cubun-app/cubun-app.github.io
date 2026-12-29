@@ -138,6 +138,20 @@ fieldset { border: 1px solid var(--linea); border-radius: var(--radio-chico); ma
 .lectura p:first-child { font-size: 1.08em; font-weight: 500; } .lectura p:last-child { margin-bottom: 0; }
 /* Expresiones para aprender, del mismo color que las palabras útiles */
 .lectura mark.resaltado { background: color-mix(in srgb, var(--acento) 16%, transparent); color: var(--acento); font-weight: 600; text-decoration: none; padding: .05em .18em; border-radius: 5px; -webkit-box-decoration-break: clone; box-decoration-break: clone; cursor: pointer; }
+/* Quiz: una tarjeta por pregunta, letra en cada opción y color al responder */
+.avance-quiz { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin: 10px 0 16px; color: var(--suave); font-size: .9rem; } .avance-quiz div { display: flex; gap: 6px; flex: 1; max-width: 14rem; }
+.avance-quiz i { flex: 1; height: 8px; border-radius: 99px; background: var(--linea); } .avance-quiz i.bien { background: var(--acento); } .avance-quiz i.mal { background: var(--mal); }
+.quiz .preguntas { list-style: none; padding: 0; margin: 0; display: grid; gap: 16px; } .quiz .preguntas li { margin: 0; padding: 18px; border: 1px solid var(--linea); border-radius: 16px; background: var(--hundido); }
+.quiz li > small { color: var(--suave); font-weight: 600; } .quiz li > p { font-size: 1.12rem; font-weight: 650; line-height: 1.45; margin: 4px 0 14px; }
+.quiz .opciones { gap: 10px; } .quiz .opciones button { align-items: center; gap: 14px; min-height: 54px; padding: 10px 14px; border-radius: 13px; background: var(--panel); border: 2px solid var(--linea); box-shadow: none; line-height: 1.4; } .quiz .opciones button:not([aria-disabled]):hover { border-color: var(--acento); }
+.quiz .letra { flex: none; display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 99px; background: var(--hundido); border: 1px solid var(--linea); font-weight: 700; font-size: .9rem; } .quiz .letra::before { content: attr(data-letra); }
+.quiz .opciones [aria-disabled]:not(.bien, .mal) { opacity: .55; }
+.quiz .opciones .bien { border-color: var(--acento); background: color-mix(in srgb, var(--acento) 14%, var(--panel)); font-weight: 600; } .quiz .opciones .mal { border-color: var(--mal); background: color-mix(in srgb, var(--mal) 12%, var(--panel)); }
+.quiz .opciones :is(.bien, .mal)::after { font-size: 1.3rem; font-weight: 700; } .quiz .opciones .bien .letra { background: var(--acento); border-color: var(--acento); color: var(--sobre); } .quiz .opciones .mal .letra { background: var(--mal); border-color: var(--mal); color: var(--sobre); }
+.quiz .porque:empty { display: none; } .quiz .porque { margin-top: 14px; padding: 12px 14px; border-radius: 12px; background: var(--panel); border-left: 4px solid var(--acento); color: var(--texto); } .quiz .fallada .porque { border-left-color: var(--mal); }
+.quiz .porque strong { color: var(--acento); } .quiz .fallada .porque strong { color: var(--mal); } .quiz .cita { display: block; margin-top: 4px; color: var(--suave); font-size: .92rem; }
+.quiz .acertada .opciones .bien { animation: acierto .45s ease-out; } @keyframes acierto { 40% { transform: scale(1.025); } }
+@media (prefers-reduced-motion: reduce) { .quiz .acertada .opciones .bien { animation: none; } }
 /* Significado de una palabra */
 main [lang="en"] :is(p, li, dd, h1, h2), main :is(p, dd)[lang="en"] { cursor: pointer; }
 main .preguntas p { cursor: auto; }

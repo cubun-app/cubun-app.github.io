@@ -1,3 +1,5 @@
+import { ajustes } from './almacen.js';
+import { sonar } from './voz.js';
 /** h('button', { class: 'x', onclick }, 'texto', nodo…): crea elementos sin interpretar HTML. */
 export function h(etiqueta, atributos = {}, ...hijos) {
   const e = document.createElement(etiqueta);
@@ -33,13 +35,18 @@ export const cuantos = (n, uno, varios) => `${num(n)} ${n === 1 ? uno : varios}`
 export const barras = (dias, max, texto) => h('div', { class: 'barras', role: 'img', 'aria-label': dias.map((d) => `${fechaCorta(d.fecha)}: ${texto(d)}`).join(', ') },
   dias.map((d) => h('div', { title: `${fechaCorta(d.fecha)}: ${texto(d)}` }, h('span', {}, h('i', { class: d.meta ? 'meta' : '', style: `height:${Math.min(100, (d.valor / max) * 100)}%` })), h('small', {}, d.fecha.slice(8)))));
 
-/** Preguntas de opción múltiple con respuesta inmediata. alTerminar(aciertos, total, preguntas falladas) */
+/** Preguntas de opción múltiple con respuesta inmediata. alTerminar(aciertos, total, preguntas falladas)
+ *  Una tarjeta por pregunta, con el avance arriba y un sonido al acertar (se apaga en Ajustes). */
 export function cuestionario(preguntas, alTerminar) {
-  let hechas = 0;
+  let hechas = 0, sonido = true;
   const falladas = [];
-  return h('ol', { class: 'preguntas' }, preguntas.map((p) => {
+  ajustes().then((a) => { sonido = a.sonido; }).catch(() => {});      // se lee antes del toque: el iPhone no deja sonar tras una espera
+  const puntos = preguntas.map(() => h('i'));
+  const cuenta = h('span', {}, `0 of ${preguntas.length} answered`);
+  const avance = h('div', { class: 'avance-quiz' }, h('div', { 'aria-hidden': 'true' }, puntos), cuenta);
+  const tarjetas = preguntas.map((p, n) => {
     let lista = false;
-    const nota = h('p', { class: 'porque', role: 'status' });
+    const nota = h('div', { class: 'porque', role: 'status' });
     const botones = p.options.map((o, i) => h('button', { onclick: () => {
       if (lista) return;
       lista = true;
@@ -47,9 +54,15 @@ export function cuestionario(preguntas, alTerminar) {
       // aria-disabled y no disabled: así el teclado no pierde el lugar
       botones.forEach((b, j) => { b.setAttribute('aria-disabled', 'true'); if (j === p.answer) b.classList.add('bien'); });
       if (!acierto) { botones[i].classList.add('mal'); falladas.push(p); }
-      nota.textContent = `${acierto ? 'Right.' : `No. The answer is “${p.options[p.answer]}”.`} ${p.why}`;
-      if (++hechas === preguntas.length) alTerminar(preguntas.length - falladas.length, preguntas.length, falladas);
-    } }, o));
-    return h('li', {}, h('p', { lang: 'en' }, p.question), h('div', { class: 'opciones', lang: 'en' }, botones), nota);
-  }));
+      else if (sonido) sonar('bien');
+      item.classList.add(acierto ? 'acertada' : 'fallada');
+      nota.replaceChildren(h('strong', {}, acierto ? 'Correct!' : 'Not quite.'), acierto ? '' : ` The answer is “${p.options[p.answer]}”.`, p.why ? h('span', { class: 'cita' }, p.why) : '');
+      puntos[hechas].className = acierto ? 'bien' : 'mal';
+      cuenta.textContent = `${++hechas} of ${preguntas.length} answered`;
+      if (hechas === preguntas.length) alTerminar(preguntas.length - falladas.length, preguntas.length, falladas);
+    } }, h('span', { class: 'letra', 'aria-hidden': 'true', 'data-letra': 'ABCDEF'[i] }), h('span', {}, o)));
+    const item = h('li', {}, h('small', { 'aria-hidden': 'true' }, `Question ${n + 1}`), h('p', { lang: 'en' }, p.question), h('div', { class: 'opciones', lang: 'en' }, botones), nota);
+    return item;
+  });
+  return h('div', { class: 'quiz' }, avance, h('ol', { class: 'preguntas' }, tarjetas));
 }

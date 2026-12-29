@@ -78,11 +78,29 @@ export class Lector {
 }
 
 let ctx;
+// Acierto: tres notas de campana que suben (mi, si, mi), cada una con un armónico suave y una cola que se apaga sola.
+function campanilla(notas) {
+  notas.forEach((f, i) => {
+    const t = ctx.currentTime + i * 0.085;
+    for (const [armonico, fuerza] of [[1, 0.13], [2, 0.03]]) {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.frequency.value = f * armonico;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(fuerza, t + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.55);
+      o.connect(g).connect(ctx.destination);
+      o.start(t);
+      o.stop(t + 0.6);
+    }
+  });
+}
+
 export function sonar(tipo) {
   try {
     ctx ??= new AudioContext();
     ctx.resume();
-    const notas = { bien: [660, 880], mal: [220, 180], fin: [523, 659, 784, 1047] }[tipo];
+    if (tipo === 'bien') return campanilla([659.25, 987.77, 1318.51]);
+    const notas = { mal: [220, 180], fin: [523, 659, 784, 1047] }[tipo];
     notas.forEach((f, i) => {
       const o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime + i * 0.09;
       o.frequency.value = f;
