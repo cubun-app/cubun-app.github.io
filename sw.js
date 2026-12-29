@@ -1,10 +1,10 @@
 // Guarda la app para abrirla sin internet. Subir VERSION en cada publicación. En el PC no se usa: allí sirve servidor.py.
-const VERSION = 'aee553510b';
+const VERSION = '3b690918a1';
 const CACHE = `cubun-${VERSION}`;
 const ARCHIVOS = ['./', 'index.html', 'manifest.webmanifest', 'css/cubun.css', 'iconos/icono-180.png', 'iconos/icono-192.png', 'iconos/icono-512.png', 'iconos/icono-mascara-512.png',
   'js/guias.json', 'js/paquete.json', 'js/temas-banco.json', 'js/contenido/lecciones.json', 'js/contenido/historias.json', 'js/contenido/dialogos.json', 'js/captura-worklet.js', 'js/oido-worker.js', 'dictado/motor.js', 'js/preply-copiar.js', 'extension/leer.js',
   ...['almacen', 'app', 'audio', 'auto', 'avance', 'base', 'camino', 'cerebros', 'charla', 'charla-base', 'charla-dispositivo', 'clases', 'corrector', 'dictado', 'dom', 'fusion', 'gemini', 'grabadora', 'historias', 'iconos', 'lecciones', 'live', 'local', 'medidor', 'metricas', 'numeros', 'oido', 'plan', 'practica', 'preply', 'repo', 'sano', 'sync', 'temas', 'tutor', 'vocabulario', 'voz',
-    'vistas/ajustes', 'vistas/camino', 'vistas/clases', 'vistas/hablar', 'vistas/hoy', 'vistas/lecciones', 'vistas/lista', 'vistas/listening', 'vistas/palabras', 'vistas/practica', 'vistas/progreso', 'vistas/repetir'].map((f) => `js/${f}.js`)];
+    'vistas/ajustes', 'vistas/camino', 'vistas/clases', 'vistas/hablar', 'vistas/hoy', 'vistas/lecciones', 'vistas/lista', 'vistas/listening', 'vistas/palabras', 'vistas/practica', 'vistas/progreso', 'vistas/repetir', 'vistas/tablero'].map((f) => `js/${f}.js`)];
 self.addEventListener('install', (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ARCHIVOS.map((u) => new Request(u, { cache: 'reload' }))))));
 // La versión nueva espera a que lo pidas: así una ventana abierta nunca mezcla archivos de dos versiones.
 self.addEventListener('message', (e) => { if (e.data === 'actualizar') self.skipWaiting(); });

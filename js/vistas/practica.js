@@ -7,6 +7,8 @@ import { claveDe } from '../vocabulario.js';
 import * as P from '../practica.js';
 import { callar, decir, hayVoz, sonar } from '../voz.js';
 import { cargar } from './camino.js';
+import { icono } from '../iconos.js';
+import { anillo, tablero } from './tablero.js';
 import { seguirPlan } from '../plan.js';
 
 const azar = Math.random, SEGUNDOS = 60;
@@ -70,7 +72,16 @@ export default async function vista(caja, [tipo, id, n]) {
   const botonVoz = (texto, grande) => oir && h('div', { class: grande ? 'escucha grande' : 'escucha' }, h('button', { onclick: () => voz(texto) }, 'Escuchar'), h('button', { onclick: () => voz(texto, true) }, 'Despacio'));
   const pintarMarca = () => {
     if (!rapida) barra.value = pr.hechos;
-    marca.textContent = rapida ? `${quedan} s, ${cuantos(pr.bien, 'acierto', 'aciertos')}` : pr.vidas !== null ? (pr.vidas > 0 ? `Puedes fallar ${pr.vidas}` : pr.vidas ? '' : 'Sin más fallos') : pr.seguidas >= 3 ? `${pr.seguidas} seguidas` : '';
+    const dato = (clase, ...dentro) => h('span', { class: clase }, ...dentro);
+    if (rapida) { marca.replaceChildren(dato('chip', `${quedan} s`), dato('chip bien', cuantos(pr.bien, 'acierto', 'aciertos'))); return; }
+    if (pr.vidas === null) {
+      marca.replaceChildren(...[dato('chip bien', `✓ ${cuantos(pr.bien, 'acierto', 'aciertos')}`), pr.seguidas >= 3 && dato('chip fuego', icono('fuego'), `${pr.seguidas} seguidas`)].filter(Boolean));
+      return;
+    }
+    const fallos = Math.min(plan.vidas, plan.vidas - pr.vidas), sinMargen = pr.vidas <= 0;
+    marca.classList.toggle('sin-margen', sinMargen);
+    marca.replaceChildren(dato('texto', sinMargen ? 'Sin margen: otro fallo termina la prueba' : `Fallos: ${fallos} de ${plan.vidas}`),
+      h('span', { class: 'ranuras', 'aria-hidden': 'true' }, Array.from({ length: plan.vidas }, (_, i) => h('i', { class: i < fallos ? 'usada' : '' }, i < fallos ? '✕' : ''))));
   };
 
   function cerrar(e, nota, correcta) {
@@ -83,7 +94,8 @@ export default async function vista(caja, [tipo, id, n]) {
     const seguir = h('button', { class: 'principal', onclick: siguiente }, 'Continuar');
     pie.className = `respuesta ${ok ? 'bien' : 'mal'}`;
     pie.replaceChildren(h('div', { role: 'status' }, h('strong', {}, nota === 'casi' ? 'Bien, ojo con la escritura' : ok ? 'Correcto' : e.tipo === 'parejas' ? 'Completas, con errores' : e.tipo === 'ordenar' ? 'Una forma correcta es:' : 'Todavía no'), (!ok || nota === 'casi') && correcta && h('p', { lang: ['significado', 'parejas'].includes(e.tipo) ? 'es' : 'en' }, correcta), e.nota && h('p', { class: 'nota', lang: 'en' }, e.nota),
-      e.palabra && e.tipo !== 'significado' && h('p', { class: 'nota' }, `${e.palabra}: ${e.ficha.es.join(', ')}`)), !rapida && seguir);
+      e.palabra && e.tipo !== 'significado' && h('p', { class: 'nota' }, `${e.palabra}: ${e.ficha.es.join(', ')}`),
+      !ok && !rapida && pr.vidas === null && !e.otraVez && e.tipo !== 'parejas' && h('p', { class: 'nota' }, 'La verás otra vez al final. Aquí no hay límite de fallos.')), !rapida && seguir);
     responder = (t) => { if (t === 'Enter' && !rapida) siguiente(); };
     if (oir && e.palabra && !rapida) voz(e.ejemplo && e.tipo !== 'definicion' ? e.ejemplo.en : e.palabra);
     if (!rapida) seguir.focus({ preventScroll: true });
@@ -263,6 +275,17 @@ export default async function vista(caja, [tipo, id, n]) {
   };
   document.addEventListener('keydown', alTeclear);
 
+  /** El resultado primero; puntos y racha de aciertos al lado. */
+  function resumen(s, superada) {
+    const parte = pr.calificados ? pr.bien / pr.calificados : 0, fallos = pr.calificados - pr.bien;
+    const dato = (dibujo, valor, texto) => h('div', {}, icono(dibujo), h('b', {}, valor), h('small', {}, texto));
+    return h('section', { class: `bloque resultado${superada === false ? ' mal' : ''}` },
+      superada === false ? anillo(1, num(fallos), cuantos(fallos, 'fallo', 'fallos').replace(/^\S+ /, ''), `${cuantos(fallos, 'fallo', 'fallos')}; se permitían ${plan.vidas}`)
+        : anillo(parte, `${num(parte * 100)} %`, 'aciertos', `${num(parte * 100)} % de aciertos`),
+      h('div', {}, h('p', { class: 'titulo' }, `${num(pr.bien)} de ${num(pr.calificados)} correctas`),
+        h('div', { class: 'datos' }, dato('estrella', `+${s.puntos}`, 'puntos'), dato('fuego', num(pr.mejor), 'seguidas, tu mejor tramo'))));
+  }
+
   function final() {
     clearInterval(reloj);
     callar();
@@ -278,8 +301,8 @@ export default async function vista(caja, [tipo, id, n]) {
     const seguir = h('a', { class: 'boton', href: plan.volver ?? '#palabras' }, plan.volver ? 'Volver a la clase' : 'Volver a Palabras');
     const falladas = resultados.filter((r) => !r.bien).map((r) => vocab.get(r.clave)).filter(Boolean);
     caja.replaceChildren(...[h('h1', { tabIndex: -1 }, titulo), h('p', { class: 'nota' }, plan.titulo), superada === false && h('p', {}, `Se permitían ${plan.vidas} fallos de ${plan.ejercicios.length}. Repasa estas palabras e inténtalo otra vez.`.replace('Se permitían 1 fallos', 'Se permitía 1 fallo')), plan.ronda && h('p', { class: 'estrellas grandes', role: 'img', 'aria-label': `${plan.ronda} de 3 estrellas` }, [1, 2, 3].map((i) => h('i', { class: i <= plan.ronda ? 'llena' : '' }, '★'))), plan.ronda < 3 && h('p', { class: 'nota' }, `Vuelta ${plan.ronda} de 3. ${plan.ronda === 1 ? 'En la siguiente recuerdas más' : 'En la tercera las escribes'}.`),
-      h('div', { class: 'marcador-dia' }, h('div', {}, h('b', {}, `+${s.puntos}`), h('small', {}, 'Puntos')), h('div', {}, h('b', {}, `${num(pr.calificados ? (pr.bien * 100) / pr.calificados : 0)} %`), h('small', {}, 'Aciertos')), h('div', {}, h('b', {}, String(pr.mejor)), h('small', {}, 'Seguidas'))),
-      extra, falladas.length > 0 && h('section', { class: 'bloque' }, h('h2', {}, 'Volverán mañana'), h('ul', { class: 'lista' }, falladas.map((p) => h('li', {}, h('span', { lang: 'en' }, p.texto), h('small', {}, p.ficha.es.join(', ')))))), estado, h('div', { class: 'fila' }, seguir, superada === false && h('button', { onclick: () => dispatchEvent(new HashChangeEvent('hashchange')) }, 'Intentar otra vez'))].filter(Boolean));
+      resumen(s, superada),
+      h('div', { class: 'fila' }, seguir, superada === false && h('button', { onclick: () => dispatchEvent(new HashChangeEvent('hashchange')) }, 'Intentar otra vez')), estado, extra, falladas.length > 0 && h('section', { class: 'bloque' }, h('h2', {}, 'Volverán mañana'), h('ul', { class: 'lista' }, falladas.map((p) => h('li', {}, h('span', { lang: 'en' }, p.texto), h('small', {}, p.ficha.es.join(', ')))))) ].filter(Boolean));
     caja.querySelector('h1').focus({ preventScroll: true });
     if (aj.sonido && superada !== false) sonar('fin');
     const guardar = async () => {
@@ -288,8 +311,8 @@ export default async function vista(caja, [tipo, id, n]) {
         if (resultados.length) await actualizar('palabras', (doc) => C.aplicar(doc, resultados, vocab, hoy, sesion));
         const antes = new Set(Object.keys(d.c.logros));
         const c = await actualizar('camino', (doc) => { C.anotar(C.conBase(doc), s, vocab, hoy); return doc; });
-        const nuevos = C.logros(c, vocab, hoy).filter((l) => l.listo && !antes.has(l.id)), r = C.racha(c, hoy);
-        extra.replaceChildren(h('p', {}, `Racha: ${cuantos(r, 'día', 'días')}. Hoy llevas ${C.puntosDia(c, hoy)} de ${aj.metaPuntos} puntos.`), ...nuevos.map((l) => h('p', { class: 'cierre' }, h('strong', {}, `Logro: ${l.nombre}. `), l.texto)));
+        const nuevos = C.logros(c, vocab, hoy).filter((l) => l.listo && !antes.has(l.id));
+        extra.replaceChildren(tablero(c, hoy, aj.metaPuntos, { compacto: true }), ...nuevos.map((l) => h('p', { class: 'cierre' }, h('strong', {}, `Logro: ${l.nombre}. `), l.texto)));
         estado.textContent = 'Avance guardado.';
         seguir.before(await seguirPlan());
       } catch (e) { estado.replaceChildren(h('span', { class: 'error' }, `No se guardó: ${e.message} `), h('button', { onclick: guardar }, 'Reintentar')); }

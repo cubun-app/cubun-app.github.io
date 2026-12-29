@@ -34,7 +34,7 @@ export async function planDeHoy() {
     { titulo: 'Hablar', texto: `${num(Math.floor(min))} de ${aj.metaMin} minutos`, href: sigueAhi && min < 1 ? `#hablar/${visto.tipo === 'clase' ? 'leccion' : 'historia'}/${ident}` : '#hablar', hecho: min >= aj.metaMin },
   ];
   const falta = pasos.find((p) => !p.hecho), listos = pasos.filter((p) => p.hecho).length;
-  return { aj, hoy, puntos, dias, pasos, falta, listos };
+  return { aj, hoy, puntos, dias, pasos, falta, listos, c: doc.c };
 }
 
 /** Agrega ese botón a una fila, salvo que ya tenga uno que lleve al mismo sitio. */

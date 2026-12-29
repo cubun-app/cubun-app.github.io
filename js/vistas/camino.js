@@ -5,6 +5,7 @@ import { primeraVez } from '../sync.js';
 import { hoyLocal } from '../vocabulario.js';
 import { erroresTodos } from '../lecciones.js';
 import * as C from '../camino.js';
+import { tablero } from './tablero.js';
 import { frasesDeHoy, pendientesFrases } from '../practica.js';
 
 let paquete;
@@ -25,7 +26,7 @@ const dias = (n) => cuantos(n, 'día', 'días'), estrellas = (e) => `${e.estrell
 
 export default async function vista(caja) {
   const { vocab, c, aj, hoy } = await cargar();
-  const etapas = C.estado(c, vocab).filter((e) => !e.vacia), sigue = C.siguiente(c, aj.nivel, vocab), hechos = C.puntosDia(c, hoy), meta = aj.metaPuntos;
+  const etapas = C.estado(c, vocab).filter((e) => !e.vacia), sigue = C.siguiente(c, aj.nivel, vocab), meta = aj.metaPuntos;
   const repasar = C.porRepasar(vocab, hoy).length, vistas = [...vocab.values()].filter((p) => p.usos > 0).length, cofre = C.cofres(c);
   const errores = await erroresTodos().catch(() => []), tocan = pendientesFrases(errores, c.sesiones, hoy), hayFrases = frasesDeHoy(errores, c.sesiones, hoy).length > 0;
 
@@ -51,16 +52,12 @@ export default async function vista(caja) {
   const tramos = Object.entries(C.TRAMOS).map(([t, nombre]) => [t, nombre, etapas.filter((e) => e.tramo === t)]).filter((x) => x[2].length);
   caja.replaceChildren(...[
     h('h1', {}, 'Palabras'), pestanas(''),
-    h('div', { class: 'columnas' }, h('div', {}, h('div', { class: 'marcador-dia' },
-      h('div', {}, h('b', {}, dias(C.racha(c, hoy))), h('small', {}, C.delDia(c, hoy).length ? 'Racha' : 'Racha, falta hoy')),
-      h('div', {}, h('b', {}, `${hechos} de ${meta}`), h('small', {}, 'Puntos de hoy')),
-      h('div', {}, h('b', {}, num(C.gemas(c))), h('small', {}, 'Gemas'))),
-    h('progress', { class: 'meta', max: meta, value: Math.min(hechos, meta), 'aria-label': 'Meta de puntos de hoy' }),
+    h('div', { class: 'columnas' }, h('div', {},
     sigue ? h('section', { class: 'tema portada' }, espiral(), h('h2', {}, sigue.leccion === null ? 'Prueba final' : `Lección ${sigue.leccion + 1}`), h('p', { class: 'titulo' }, sigue.etapa.titulo),
       h('p', {}, C.TRAMOS[sigue.etapa.tramo]), h('a', { class: 'boton principal', href: `#palabras/${sigue.leccion === null ? `prueba/${sigue.etapa.id}` : `leccion/${sigue.etapa.id}/${sigue.leccion}`}` }, C.delDia(c, hoy).length ? 'Seguir' : 'Empezar'))
       : h('section', { class: 'tema' }, h('p', { class: 'titulo' }, etapas.length ? 'Superaste todas las etapas' : 'Tu camino aún no está listo'), h('p', {}, etapas.length ? 'Sigue con los repasos o trae palabras nuevas de Preply.' : 'Prepara las fichas en Mis palabras.')),
     cofre.porAbrir > 0 && h('section', { class: 'cierre' }, h('p', { class: 'titulo' }, 'Tienes un cofre'), accion('Abrir cofre: 40 gemas', 'Abriendo…', async () => { const id = nuevoId(); await actualizar('camino', (d) => C.comprar(C.conBase(d), 'cofre', id, hoy)); await vista(caja); }, 'principal')),
-    ), h('div', { class: 'lado' }, h('section', { class: 'bloque' }, h('h2', {}, 'Práctica diaria'),
+    ), h('div', { class: 'lado' }, tablero(c, hoy, meta, { gemas: C.gemas(c) }), h('section', { class: 'bloque' }, h('h2', {}, 'Práctica diaria'),
       atajo('repetir', 'Repaso', repasar ? `${cuantos(repasar, 'palabra toca', 'palabras tocan')} hoy` : 'Nada pendiente hoy', '#palabras/repaso', repasar > 0),
       atajo('reloj', 'Un minuto', vistas >= 8 ? 'Todas las que puedas en 60 segundos' : 'Se abre con 8 palabras practicadas', '#palabras/rapida', vistas >= 8),
       atajo('frase', 'Mis frases', hayFrases ? (tocan ? `${cuantos(tocan, 'frase tuya toca', 'frases tuyas tocan')} hoy` : 'Al día. Puedes repetirlas') : 'Aparecen cuando la app te corrige en una charla o traes un informe de clase', '#palabras/frases', hayFrases)),
