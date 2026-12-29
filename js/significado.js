@@ -1,6 +1,8 @@
 // Toca una palabra en inglés para ver qué significa en esa frase. Si forma parte de un verbo compuesto, se explica el verbo entero.
 import { h } from './dom.js';
-import { pedir } from './almacen.js';
+import { ajustes, pedir } from './almacen.js';
+import { icono } from './iconos.js';
+import { decir } from './voz.js';
 
 const PALABRA = /[\p{L}\p{N}]+(?:['’-][\p{L}\p{N}]+)*/gu;
 const NO_TOCAR = 'button, a, input, textarea, select, summary, label, [draggable="true"], .practica, .preguntas, .globo';          // en un quiz, tocar regalaría la respuesta
@@ -51,6 +53,10 @@ function mostrar(...hijos) {
   globo.replaceChildren(h('button', { class: 'cerrar-globo', 'aria-label': 'Close', onclick: cerrar }, '×'), ...hijos);
 }
 
+// El acento se lee antes del toque: el iPhone no deja sonar la voz si hay una espera en medio.
+let acento;
+const escuchar = (texto) => globalThis.speechSynthesis && h('button', { class: 'oir-globo', onclick: () => { dispatchEvent(new Event('escuchar-palabra')); decir(texto, { acento }); } }, icono('altavoz'), 'Listen');
+
 async function buscar(e) {
   const zona = e.target.closest?.('[lang]');          // manda el idioma más cercano: lo marcado en español no se consulta
   if (!zona || zona.lang !== 'en' || zona === document.documentElement || e.target.closest(NO_TOCAR) || String(getSelection()).trim()) return;
@@ -65,9 +71,10 @@ async function buscar(e) {
   if (e.clientX < caja.left - 4 || e.clientX > caja.right + 4 || e.clientY < caja.top - 4 || e.clientY > caja.bottom + 4) return cerrar();
 
   cerrar();
+  ajustes().then((a) => { acento = a.acento; }).catch(() => {});
   const mio = turno, resaltar = (cuales) => marcar(cuales.map((k) => rango(lista, de + fichas[k].de, de + fichas[k].a)));
   resaltar([i]);
-  mostrar(h('p', { class: 'termino', lang: 'en' }, fichas[i].texto), h('p', { class: 'cargando' }, 'Looking it up…'));
+  mostrar(h('p', { class: 'termino', lang: 'en' }, fichas[i].texto), h('p', { class: 'cargando' }, 'Looking it up…'), escuchar(fichas[i].texto));
   try {
     let r = sabidas.get(`${oracion}|${i}`);
     if (!r) {
@@ -76,9 +83,9 @@ async function buscar(e) {
     }
     if (mio !== turno) return;
     resaltar(r.indexes);
-    mostrar(h('p', { class: 'termino', lang: 'en' }, r.term, h('small', {}, r.type)), h('p', { lang: 'en' }, r.meaning));
+    mostrar(h('p', { class: 'termino', lang: 'en' }, r.term, h('small', {}, r.type)), h('p', { lang: 'en' }, r.meaning), escuchar(r.term));
   } catch (error) {
-    if (mio === turno) mostrar(h('p', { class: 'termino', lang: 'en' }, fichas[i].texto), h('p', { class: 'error' }, error.message));
+    if (mio === turno) mostrar(h('p', { class: 'termino', lang: 'en' }, fichas[i].texto), h('p', { class: 'error' }, error.message), escuchar(fichas[i].texto));
   }
 }
 

@@ -73,8 +73,8 @@ const UNIR = {
   historias: creadas,
   temas: (...dos) => { const [a, b] = dos.map(sinFuturo); return { usados: union(a.usados, b.usados), ...((a.hoy || b.hoy) && { hoy: !a.hoy ? b.hoy : !b.hoy ? a.hoy : [a.hoy, b.hoy].reduce((x, y) => { const k = (h) => `${h.fecha}|${String(h.cuando ?? 0).padStart(15, '0')}`; return k(x) === k(y) ? mayor(x, y) : k(x) > k(y) ? x : y; }) }) }; },
   noticias: (a, b) => {
-    // Gana la que ya respondiste. El tope de días se aplica aquí también, para que lo viejo no vuelva.
-    const todas = porClave(a.lista, b.lista, (x) => x.id, (x, y) => ((x.nota ?? -1) === (y.nota ?? -1) ? mayor(x, y) : (x.nota ?? -1) > (y.nota ?? -1) ? x : y)).sort((x, y) => y.id.localeCompare(x.id));
+    // Gana la que ya respondiste; si no, la de formato más nuevo. El tope de días se aplica aquí también, para que lo viejo no vuelva.
+    const todas = porClave(a.lista, b.lista, (x) => x.id, (x, y) => ((x.nota ?? -1) !== (y.nota ?? -1) ? ((x.nota ?? -1) > (y.nota ?? -1) ? x : y) : (x.v ?? 1) === (y.v ?? 1) ? mayor(x, y) : (x.v ?? 1) > (y.v ?? 1) ? x : y)).sort((x, y) => y.id.localeCompare(x.id));
     const desde = todas.length ? sumarDias(todas[0].fecha, -7) : '';
     return { lista: todas.filter((x) => x.fecha > desde) };
   },

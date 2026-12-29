@@ -20,7 +20,7 @@ export default async function vista(caja) {
         h('a', { class: 'boton principal', href: falta ? falta.href : '#hablar/libre' }, falta ? `${listos ? 'Continue' : 'Start'}: ${falta.titulo}` : 'Free talk')),
       h('div', { class: 'pasos' }, pasos.map((p) => h('a', { class: `paso${p.hecho ? ' hecho' : ''}`, href: p.href }, icono(p.hecho ? 'hecho' : ICONOS[p.titulo]), h('strong', {}, p.titulo, p.hecho && h('span', { class: 'oculto' }, ', done')), h('span', { lang: !p.hecho && p.idioma || null }, p.hecho && p.titulo !== 'Talk' && !p.alDia ? 'Done today' : p.texto))))),
     h('div', { class: 'lado' }, tablero(c, hoy, aj.metaPuntos),
-      h('div', { class: 'bloque' }, h('a', { class: 'paso', href: '#noticias' }, icono('noticias'), h('strong', {}, 'Today’s news'), h('span', {}, deHoy.length ? `${leidas} of ${deHoy.length} read` : 'Four, each with a quiz'))),
+      h('div', { class: 'bloque' }, h('a', { class: 'paso', href: '#noticias' }, icono('noticias'), h('strong', {}, 'Today’s news'), h('span', {}, deHoy.length ? `${leidas} of ${deHoy.length} read` : 'Six, each with a quiz'))),
       tema)));
   temaDeHoy().then((t) => tema.replaceChildren(h('h2', {}, 'Today’s topic'), h('p', { class: 'titulo', lang: 'en' }, t.title), h('p', { lang: 'en' }, t.context),
     t.url ? h('p', { class: 'nota' }, h('a', { href: t.url, target: '_blank', rel: 'noopener noreferrer' }, `Read on ${t.source}`)) : '',
