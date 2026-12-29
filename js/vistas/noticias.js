@@ -2,7 +2,7 @@ import { h, cuantos, cuestionario, fechaCorta, num } from '../dom.js';
 import { icono } from '../iconos.js';
 import { ajustes, modoActual } from '../almacen.js';
 import { sumar } from '../avance.js';
-import { asegurarHoy, buscando, calificar, CATEGORIAS, deDia, fallo, minutos, POR_DIA, todas } from '../noticias.js';
+import { asegurarHoy, buscando, calificar, CATEGORIAS, deDia, fallo, minutos, parrafos, POR_DIA, todas, trozos } from '../noticias.js';
 import { hoyLocal } from '../vocabulario.js';
 import { callar, decir, hayVoz, Lector } from '../voz.js';
 import { anillo } from './tablero.js';
@@ -41,11 +41,22 @@ export default async function vista(caja, [id]) {
   const [aj, voz] = await Promise.all([ajustes(), hayVoz()]);
   const oir = h('button', { onclick: () => (lector.sonando ? lector.pausar() : lector.tocar()) }, 'Listen');
   const lector = new Lector(x.text, { acento: aj.acento, alCambiar: () => { oir.textContent = lector.sonando ? 'Pause' : 'Listen'; } });
-  const cuerpo = h('div', { class: 'texto lectura', lang: 'en' }, x.text.split(/\n+/).map((p) => h('p', {}, p)));
+  const pendientes = new Set((x.highlights ?? []).slice(0, 4));
+  const cuerpo = h('div', { class: 'texto lectura', lang: 'en' }, parrafos(x.text).map((p) => h('p', {}, trozos(p, pendientes).map((t) => (typeof t === 'string' ? t
+    : h('mark', { class: 'resaltado', 'data-frase': t.phrase, 'data-tipo': t.type ?? '', 'data-sentido': t.meaning }, t.texto))))));
+  // El tamaño de la letra es de este dispositivo.
+  let talla = Number(localStorage.getItem('cubun-letra')) || 0;
+  const tallar = (paso) => {
+    talla = Math.max(-1, Math.min(3, talla + paso));
+    localStorage.setItem('cubun-letra', talla);
+    cuerpo.style.setProperty('--letra', `${1.12 + talla * 0.1}rem`);
+  };
+  tallar(0);
+  const letras = h('div', { class: 'letras' }, h('button', { 'aria-label': 'Smaller text', onclick: () => tallar(-1) }, 'A−'), h('button', { 'aria-label': 'Larger text', onclick: () => tallar(1) }, 'A+'));
   const palabras = x.words?.length > 0 && h('section', { class: 'bloque' }, h('h2', {}, 'Useful words'), h('ul', { class: 'utiles', lang: 'en' }, x.words.map((w) => h('li', {},
     h('strong', {}, w.word), voz && h('button', { class: 'oir', 'aria-label': `Listen to ${w.word}`, onclick: () => { lector.pausar(); decir(w.word, { acento: aj.acento }); } }, icono('altavoz')),
     h('p', {}, w.meaning)))));
-  const articulo = h('article', { class: 'bloque' }, cuerpo, voz && h('div', { class: 'fila' }, oir));
+  const articulo = h('article', { class: 'bloque articulo' }, h('div', { class: 'herramientas' }, voz ? oir : h('span'), letras), cuerpo);
   const zona = h('div');
   const terminar = h('button', { class: 'principal', onclick: () => {
     lector.pausar();
@@ -72,7 +83,7 @@ export default async function vista(caja, [id]) {
 
   caja.replaceChildren(...[h('a', { class: 'volver', href: '#noticias' }, 'News'),
     h('p', { class: `tema-noticia ${x.categoria}` }, CATEGORIAS[x.categoria] ?? 'News'), h('h1', { lang: 'en' }, x.title),
-    h('p', { class: 'nota' }, 'Summary made with Gemini from an article by ', h('a', { href: x.url, target: '_blank', rel: 'noopener noreferrer' }, x.fuente), x.fechaNota ? ` (${fechaCorta(x.fechaNota)})` : '', '. It may have mistakes.'),
+    h('p', { class: 'nota' }, 'Summary made with Gemini from an article by ', h('a', { href: x.url, target: '_blank', rel: 'noopener noreferrer' }, x.fuente), x.fechaNota ? ` (${fechaCorta(x.fechaNota)})` : '', `. It may have mistakes. ${num(minutos(x))}-minute read.`),
     x.imagen && h('div', { class: `portada-nota ${x.categoria}` }, foto(x)), articulo, palabras, h('div', { class: 'fila' }, terminar), zona].filter(Boolean));
   const soltar = () => lector.pausar();          // la palabra que se escucha desde el globo no debe pisar la lectura
   addEventListener('escuchar-palabra', soltar);

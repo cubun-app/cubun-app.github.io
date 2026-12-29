@@ -57,4 +57,42 @@ export function asegurarHoy({ pedida = false } = {}) {
   })().catch((e) => { fallo = e.message; }).finally(() => { enCurso = null; avisar(); });
 }
 export const calificar = (id, nota) => actualizar('noticias', (doc) => { const x = doc.lista?.find((y) => y.id === id); if (x) x.nota = Math.max(nota, x.nota ?? 0); });
+// Un punto no siempre termina la frase: «U.S.», «Dr.», iniciales.
+const ABREVIATURA = /(?:\b(?:Mr|Mrs|Ms|Dr|Prof|St|Sen|Rep|Gen|Gov|Lt|Sgt|Mt|vs|No|Inc|Ltd|Co|Jr|Sr)|\b[A-Z](?:\.[A-Z])*)\.$/;
+function oraciones(texto) {
+  const salida = [];
+  for (const t of texto.split(/(?<=[.!?]["”’]?)\s+(?=["“‘]?[A-Z0-9])/)) {
+    if (salida.length && ABREVIATURA.test(salida.at(-1))) salida[salida.length - 1] += ` ${t}`; else salida.push(t);
+  }
+  return salida;
+}
+/** Párrafos cortos para leer: los del texto y, si alguno es largo, partido entre frases (hasta 3 frases o unas 60 palabras). */
+export function parrafos(texto) {
+  return texto.split(/\n+/).filter((p) => p.trim()).flatMap((p) => {
+    const grupos = [];
+    let n = 0;
+    for (const o of oraciones(p.trim())) {
+      const largo = o.split(/\s+/).length, ultimo = grupos.at(-1);
+      if (ultimo && ultimo.length < 3 && n + largo <= 60) { ultimo.push(o); n += largo; } else { grupos.push([o]); n = largo; }
+    }
+    // una frase suelta al final se junta con el párrafo anterior
+    if (grupos.length > 1 && grupos.at(-1).length === 1 && grupos.at(-2).length < 3) grupos.at(-2).push(...grupos.pop());
+    return grupos.map((g) => g.join(' '));
+  });
+}
+/** El párrafo partido en trozos: texto suelto y las expresiones a resaltar (cada una, la primera vez que sale). */
+export function trozos(parrafo, pendientes) {
+  let partes = [parrafo];
+  for (const r of [...pendientes]) {
+    const patron = new RegExp(`(?<![\\p{L}\\p{N}'’-])${r.phrase.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\p{N}'’-])`, 'iu');
+    for (let i = 0; i < partes.length; i++) {
+      const m = typeof partes[i] === 'string' && patron.exec(partes[i]);
+      if (!m) continue;
+      partes.splice(i, 1, partes[i].slice(0, m.index), { ...r, texto: m[0] }, partes[i].slice(m.index + m[0].length));
+      pendientes.delete(r);
+      break;
+    }
+  }
+  return partes.filter(Boolean);
+}
 export const minutos = (x) => Math.max(1, Math.round(x.text.split(/\s+/).length / 110));

@@ -131,7 +131,13 @@ fieldset { border: 1px solid var(--linea); border-radius: var(--radio-chico); ma
 .tema-noticia { color: var(--tono, var(--acento)); font-weight: 700; font-size: .87rem; margin: 0; } p.tema-noticia { margin-top: 4px; }
 .tecnologia { --tono: #2f6fb0; } .ciencia { --tono: #7a57b5; } .salud { --tono: #b84a62; } .mundo { --tono: #2d7d6b; } .cultura { --tono: #b06a17; } .planeta { --tono: #4f8a2e; }
 @media (prefers-color-scheme: dark) { .tecnologia { --tono: #7db8f0; } .ciencia { --tono: #bfa1f2; } .salud { --tono: #f095a9; } .mundo { --tono: #63d3ba; } .cultura { --tono: #f0b35c; } .planeta { --tono: #9fd477; } }
-.lectura p { max-width: none; font-size: 1.12rem; line-height: 1.7; }
+.articulo .herramientas { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-bottom: 14px; margin-bottom: 20px; border-bottom: 1px solid var(--linea); }
+.letras { display: flex; gap: 8px; } .letras button { min-width: 44px; padding-inline: 10px; }
+.lectura { max-width: 38em; margin-inline: auto; font-size: var(--letra, 1.12rem); }
+.lectura p { max-width: none; font-size: inherit; line-height: 1.75; margin: 0 0 1.15em; text-align: justify; text-justify: inter-word; hyphens: auto; -webkit-hyphens: auto; text-wrap: pretty; }
+.lectura p:first-child { font-size: 1.08em; font-weight: 500; } .lectura p:last-child { margin-bottom: 0; }
+/* Expresiones para aprender, del mismo color que las palabras útiles */
+.lectura mark.resaltado { background: color-mix(in srgb, var(--acento) 16%, transparent); color: var(--acento); font-weight: 600; text-decoration: none; padding: .05em .18em; border-radius: 5px; -webkit-box-decoration-break: clone; box-decoration-break: clone; cursor: pointer; }
 /* Significado de una palabra */
 main [lang="en"] :is(p, li, dd, h1, h2), main :is(p, dd)[lang="en"] { cursor: pointer; }
 main .preguntas p { cursor: auto; }
@@ -199,6 +205,7 @@ main .preguntas p { cursor: auto; }
   .portada { padding: 22px 20px; margin-bottom: 14px; } .portada > .espiral { width: 190px; height: 195px; right: -52px; } .portada .titulo, .conversar strong { font-size: 1.5rem; } .conversar { gap: 16px; } .conversar .orbe { width: 66px; height: 66px; } .conversar .orbe .icono { width: 28px; height: 28px; }
   input, select, textarea { font-size: 16px !important; } .cifras { grid-template-columns: 1fr 1fr; } .con-quien { margin-inline: 2px; }
   nav a.solo-pc { display: none; }
+  .lectura { font-size: calc(var(--letra, 1.12rem) - .1rem); } .lectura p:first-child { font-size: 1em; } .articulo.bloque { padding-inline: 14px; }
   .resultado { gap: 14px; } .resultado .anillo { width: 6rem; }
   .ayudas { display: grid; grid-template-columns: 1fr 1fr; } .sala .centro { gap: 14px; } .circulo { width: min(44vmin, 230px); } .sala footer button { min-width: 0; flex: 1; }
   .en-charla main { padding: 0; } .en-practica main { padding-bottom: 14px; } body:is(.en-practica, .en-charla) { padding: 0; } .practica { min-height: calc(100dvh - 40px); }

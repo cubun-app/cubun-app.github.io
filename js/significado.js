@@ -58,6 +58,14 @@ let acento;
 const escuchar = (texto) => globalThis.speechSynthesis && h('button', { class: 'oir-globo', onclick: () => { dispatchEvent(new Event('escuchar-palabra')); decir(texto, { acento }); } }, icono('altavoz'), 'Listen');
 
 async function buscar(e) {
+  // Las expresiones resaltadas de las noticias ya traen su significado: responden al instante y sin Gemini.
+  const marca = e.target.closest?.('mark.resaltado');
+  if (marca && !String(getSelection()).trim()) {
+    cerrar();
+    const { frase: termino, tipo, sentido } = marca.dataset;
+    ajustes().then((a) => { acento = a.acento; }).catch(() => {});
+    return mostrar(h('p', { class: 'termino', lang: 'en' }, termino, h('small', {}, tipo)), h('p', { lang: 'en' }, sentido), escuchar(termino));
+  }
   const zona = e.target.closest?.('[lang]');          // manda el idioma más cercano: lo marcado en español no se consulta
   if (!zona || zona.lang !== 'en' || zona === document.documentElement || e.target.closest(NO_TOCAR) || String(getSelection()).trim()) return;
   const [nodo, pos] = punto(e.clientX, e.clientY) ?? [];
