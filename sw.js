@@ -1,5 +1,5 @@
 // Guarda la app para abrirla sin internet. Subir VERSION en cada publicación. En el PC no se usa: allí sirve servidor.py.
-const VERSION = 'e12832a764';
+const VERSION = 'a1bf30c36b';
 const CACHE = `cubun-${VERSION}`;
 const ARCHIVOS = ['./', 'index.html', 'manifest.webmanifest', 'css/cubun.css', 'iconos/icono-180.png', 'iconos/icono-192.png', 'iconos/icono-512.png', 'iconos/icono-mascara-512.png',
   'js/guias.json', 'js/paquete.json', 'js/temas-banco.json', 'js/contenido/lecciones.json', 'js/contenido/historias.json', 'js/contenido/dialogos.json', 'js/captura-worklet.js', 'js/oido-worker.js', 'dictado/motor.js', 'js/preply-copiar.js', 'extension/leer.js',

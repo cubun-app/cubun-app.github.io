@@ -63,7 +63,7 @@ function conGemini(x, acento, alCambiar) {
     audio.playbackRate = v;
   }
   return { listo: () => cargar(acento), tocar: () => { if (!audio.paused) return audio.pause(); callar(); return audio.play(); }, atras: () => { audio.currentTime = Math.max(0, audio.currentTime - 5); }, ir: (p) => { if (audio.duration) audio.currentTime = p * audio.duration; },
-    ritmo: (r) => { v = audio.playbackRate = r; }, acento: cargar, cerrar: () => { viva = false; audio.pause(); audio.removeAttribute('src'); if (url) URL.revokeObjectURL(url); } };
+    ritmo: (r) => { v = audio.defaultPlaybackRate = audio.playbackRate = r; }, acento: cargar, cerrar: () => { viva = false; audio.pause(); audio.removeAttribute('src'); if (url) URL.revokeObjectURL(url); } };
 }
 
 /** Pasa una palabra de la historia, con su ficha, a la lista de Palabras. */
@@ -105,7 +105,7 @@ function una(caja, x, gemini) {
   const tiempo = h('span', { class: 'tiempo' });
   const tocar = h('button', { class: 'principal tocar', disabled: true, onclick: () => fuente.tocar() }, 'Listen');
   const atras = h('button', { disabled: true, onclick: () => fuente.atras() }, 'Back');
-  const velocidad = h('select', { 'aria-label': 'Speed', onchange: () => fuente.ritmo(+velocidad.value) }, [['0.75', 'Slow'], ['0.9', 'A bit slow'], ['1', 'Normal'], ['1.15', 'Fast']].map(([v, t]) => h('option', { value: v, selected: v === '1' }, t)));
+  const velocidad = h('select', { 'aria-label': 'Speed', onchange: () => fuente.ritmo(+velocidad.value) }, [['0.65', 'Slow'], ['0.8', 'A bit slow'], ['1', 'Normal'], ['1.2', 'Fast']].map(([v, t]) => h('option', { value: v, selected: v === '1' }, t)));
   const acento = h('select', { 'aria-label': 'Accent', onchange: () => esperar(() => fuente.acento(acento.value)) }, Object.entries(ACENTOS).map(([v, t]) => h('option', { value: v, selected: v === x.acento }, t)));
   const voz = h('select', { 'aria-label': 'Voice', onchange: () => abrir() }, h('option', { value: 'dispositivo' }, 'Device voice'), h('option', { value: 'gemini' }, 'Gemini voice'));
   const controles = (si) => { tocar.disabled = atras.disabled = barra.disabled = !si; };
